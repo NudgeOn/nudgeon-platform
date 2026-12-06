@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+apps/worker/bin
+docs
+.git
+.nudgeon
+.env
+.env.*
+**/.env
+**/.env.*
+*.log
+scratchpad

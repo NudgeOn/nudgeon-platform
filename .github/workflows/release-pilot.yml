@@ -1,0 +1,83 @@
+name: Platform release pilot
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/release-pilot.yml'
+      - 'tests/ops/release-pilot/**'
+      - 'tests/ops/send-chaos/run.mjs'
+permissions:
+  contents: read
+jobs:
+  upgrade-and-send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: 5df6d9965263b83e643456ef628127248dcf653a
+          path: previous-src
+      - name: Start previous API and worker and record a delivery
+        run: |
+          mv previous-src "$RUNNER_TEMP/previous-src"
+          echo "NUDGEON_MASTER_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - name: Prepare real state before upgrade
+        working-directory: ${{ runner.temp }}/previous-src
+        run: |
+          docker compose -p pilot -f deploy/compose.yaml --profile full --profile app build api worker
+          docker compose -p pilot -f deploy/compose.yaml --profile full --profile app up --no-build -d --wait redis api worker
+          node "$GITHUB_WORKSPACE/tests/ops/release-pilot/upgrade.mjs" seed "$RUNNER_TEMP/pilot.json"
+      - name: Upgrade application and verify existing records
+        run: |
+          docker compose -p pilot -f deploy/compose.yaml --profile full --profile app build api worker
+          docker compose -p pilot -f deploy/compose.yaml --profile full --profile app up --no-build -d --wait redis api worker
+          node tests/ops/release-pilot/upgrade.mjs verify "$RUNNER_TEMP/pilot.json"
+      - name: Deliver to 20,000 distinct synthetic recipients through a local SMTP sink
+        env:
+          NETWORK: pilot_default
+          WORKER: pilot-worker-1
+          USERS: '20000'
+          KILLS: '0'
+          PROVIDER_DUPES_FAIL: '1'
+        run: node tests/ops/send-chaos/run.mjs
+      - name: Inspect failed fixture services
+        if: failure()
+        run: |
+          docker compose -p pilot -f deploy/compose.yaml --profile full --profile app ps -a
+          docker logs pilot-api-1 2>&1 | grep -E 'TypeError|ReferenceError|ExceptionsHandler|^[[:space:]]+at |code: .[A-Z0-9]{5}' | tail -30 || true
+      - name: Remove pilot services and volumes
+        if: always()
+        run: docker compose -p pilot -f deploy/compose.yaml --profile full --profile app down -v
+
+  public-source-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NUDGEON_VERSION: 0.1.0-preview.1
+      NUDGEON_RELEASE_IMAGE_VERSION: ''
+      COMPOSE_PROJECT_NAME: source-pilot
+    steps:
+      - name: Install Safe Boot from the anonymous public source download
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --silent --show-error --retry 3 "https://github.com/$GITHUB_REPOSITORY/archive/refs/tags/v$NUDGEON_VERSION.tar.gz" -o platform.tar.gz
+          mkdir source
+          tar xzf platform.tar.gz -C source --strip-components=1
+          cd source
+          export NUDGEON_STATE_DIR="$RUNNER_TEMP/state"
+          # Setup output includes a one-time code; keep it private to the runner.
+          touch "$RUNNER_TEMP/installation.log"
+          chmod 600 "$RUNNER_TEMP/installation.log"
+          if ! ./nudgeon up --defaults > "$RUNNER_TEMP/installation.log" 2>&1; then
+            grep -E 'ERROR|unhealthy|failed to solve|일부 서비스' "$RUNNER_TEMP/installation.log" | tail -6 || true
+            docker logs source-pilot-setup-status-1 2>&1 | grep -E 'EACCES|MODULE_NOT_FOUND|ERR_MODULE|Permission denied' | tail -4 || true
+            exit 1
+          fi
+          grep -qx 'NUDGEON_RELEASE_IMAGE_VERSION=' "$NUDGEON_STATE_DIR/compose.env"
+          curl --fail --silent --show-error --retry 12 --retry-connrefused http://127.0.0.1:8080/setup -o /dev/null
+          compose=(docker compose --env-file "$NUDGEON_STATE_DIR/compose.env" -f deploy/compose.safe.yaml)
+          "${compose[@]}" up -d --no-build --wait --wait-timeout 180
+          "${compose[@]}" exec -T api node -e "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1))"
+          docker compose --env-file "$NUDGEON_STATE_DIR/compose.env" -f deploy/compose.safe.yaml ps --format '{{.Service}} {{.State}} {{.Health}}'
+          ./nudgeon down

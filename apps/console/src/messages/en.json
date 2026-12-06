@@ -1,0 +1,2055 @@
+{
+  "app": {
+    "title": "__PRODUCT_NAME__ Console",
+    "description": "__PRODUCT_NAME__ — admin console for the customer engagement platform",
+    "localeSwitcherLabel": "Language",
+    "cancel": "Cancel"
+  },
+  "login": {
+    "sso": "Sign in with your organization",
+    "title": "__PRODUCT_NAME__ Console",
+    "subtitle": "Sign in to your account",
+    "subtitleTotp": "Enter the 6-digit code from your authenticator app",
+    "email": "Email",
+    "password": "Password",
+    "totpCode": "Verification code",
+    "totpPlaceholder": "6-digit code or backup code",
+    "totpBackupHint": "Lost your device? Enter a backup code (XXXXX-XXXXX).",
+    "checking": "Checking…",
+    "verify": "Verify",
+    "submit": "Sign in",
+    "backToStart": "← Start over",
+    "errorTotp": "The code is invalid or the account is locked",
+    "errorCredentials": "Incorrect email or password",
+    "errorGeneric": "Sign-in failed. Please try again shortly.",
+    "installPending": "Installation isn't finished yet.",
+    "installLink": "Create the first Owner on the setup screen",
+    "noAccount": "No account yet?",
+    "signup": "Sign up",
+    "setupSubtitle": "Sign in with the administrator email and password you just created. Next, choose optional OTP protection and open your dashboard.",
+    "rateLimited": "Too many sign-in attempts. Please try again shortly."
+  },
+  "signup": {
+    "title": "Get started with __PRODUCT_NAME__",
+    "subtitle": "Create your organization and start collecting right away",
+    "tenantName": "Organization name",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password (8+ characters)",
+    "creating": "Creating…",
+    "submit": "Create organization",
+    "haveAccount": "Already have an account?",
+    "login": "Sign in",
+    "errorDuplicate": "This email is already registered",
+    "errorGeneric": "Sign-up failed. Please check your input.",
+    "doneTitle": "Sign-up complete — save your API keys",
+    "doneDescription": "These keys are shown only once (reissue only by rotating).",
+    "sdkKey": "SDK Key (embedded in the app)",
+    "serverKey": "Server Key (backend only — secret)",
+    "goConsole": "Go to console"
+  },
+  "dashboard": {
+    "loading": "Loading…",
+    "title": "__PRODUCT_NAME__ Console",
+    "logout": "Sign out",
+    "stat": {
+      "sentToday": "Sent today",
+      "failedToday": "Failed today",
+      "skippedToday": "Skipped today",
+      "activeJourneys": "Active journeys",
+      "dau": "DAU (today)",
+      "mau": "MAU (30 days)",
+      "uninstalls": "Uninstall rate (30 days · {count} uninstalls)",
+      "sends30d": "Sends (30 days)"
+    },
+    "getStarted": "Get started",
+    "getStartedDescription": "SDK Key → register credentials → detect first event → test send (4 steps)",
+    "openOnboarding": "Open onboarding wizard",
+    "nav": {
+      "segments": "Segments",
+      "journeys": "Campaigns · Journeys",
+      "logs": "Message log",
+      "users": "User search",
+      "data": "Data",
+      "settings": "App settings",
+      "emailTemplates": "Email templates",
+      "alimtalk": "Alimtalk settings",
+      "sweep": "Run uninstall detection sweep",
+      "sweeping": "Detecting uninstalls…",
+      "team": "Team",
+      "audit": "Audit log",
+      "inApp": "In-app events"
+    },
+    "sweepConfirm": "Send a silent push to active devices to check for uninstalls?",
+    "sweepQueued": "Sweep accepted. Silent pushes queued: {count}.",
+    "sweepFailed": "Could not confirm the sweep. Check the message log."
+  },
+  "onboarding": {
+    "loading": "Loading…",
+    "appLoadError": "Couldn't load app information.",
+    "loginAgain": "Sign in again",
+    "backToDashboard": "← Dashboard",
+    "title": "Get started — {app}",
+    "subtitle": "Complete the 4 steps to send your first push.",
+    "step1": "Prepare the SDK Key",
+    "step2": "Register channel credentials (push · email)",
+    "step3": "Integrate the SDK — receive the first event",
+    "step4": "Test send",
+    "keys": {
+      "ownerOnly": "Only Owners/Admins can view API keys.",
+      "useIssuedKey": "Use the <strong>SDK Key</strong> issued at sign-up",
+      "noReshow": ". The raw key is never shown again — if you lost it, rotate to issue a new one (the old key stays valid for 30 days).",
+      "newKeyOnce": "New SDK Key — shown only once",
+      "rotate": "Rotate SDK Key (issue a new one)"
+    },
+    "snippet": {
+      "received": "First event received",
+      "waiting": "Waiting for the first event… (checks every 5s)"
+    },
+    "testPush": {
+      "pushTitle": "__PRODUCT_NAME__ test",
+      "pushBody": "Congratulations — your send pipeline is connected!",
+      "instruction": "Enter the external_id of a user who has completed <code>identify</code> + <code>registerForPush</code> in the app.",
+      "send": "Send test",
+      "queued": "Queued for {count} device(s)",
+      "failed": "Send failed — check the user's token (active), OS permission (granted), and credential status",
+      "externalId": "Test customer ID",
+      "sending": "Requesting send…",
+      "queueNote": "Your request is saved. A worker will publish it to the queue before sending. This does not confirm device receipt.",
+      "viewLogs": "View this test run",
+      "permissionDenied": "You do not have permission to send a test push. Ask an administrator for send permission.",
+      "loginRequired": "Your session expired. Sign in again.",
+      "requestFailed": "The send request could not be confirmed. Check message logs before retrying to avoid duplicate sends.",
+      "runId": "Test run ID",
+      "viewAllLogs": "View message logs",
+      "login": "Sign in again",
+      "searching": "Loading…",
+      "findDevices": "Find devices",
+      "chooseDevice": "Choose one device for this test",
+      "noDevices": "No registered devices. Identify this customer ID in the SDK, then register a push token.",
+      "lastSeen": "Last active: {time}",
+      "lastSeenUnknown": "No recent activity recorded",
+      "eligible": "Ready to test",
+      "tokenIssue": "Valid push token required",
+      "permissionIssue": "Notification permission required",
+      "channelIssue": "Verified push channel required",
+      "review": "Review test",
+      "reviewTitle": "Send a test notification to this device?",
+      "reviewNote": "This sends a real notification to one selected device. Check the device and customer ID before sending.",
+      "confirmSend": "Send to this device",
+      "cancel": "Cancel",
+      "accepted": "Test request saved",
+      "retryNote": "The request may have been saved even if its response was lost. Checking the same request returns its original record without creating a duplicate test. Check recent history first. A new test is a separate send and may arrive twice.",
+      "retrySame": "Check the same request",
+      "newTest": "Prepare a new test",
+      "history": "Latest 20 tests",
+      "refresh": "Refresh",
+      "historyNote": "Request acceptance and queue publication are separate. Check provider acceptance in logs and actual receipt on your device. History survives page reloads.",
+      "historyError": "Could not load recent tests. Refresh to try again.",
+      "historyEmpty": "No saved tests yet.",
+      "acceptedCount": "Accepted for {count} devices",
+      "publishedCount": "Published to queue: {count}/{total} · Check receipt on the device",
+      "viewFailures": "Failed messages",
+      "removedCount": "{count} send jobs removed · queue state is no longer available"
+    },
+    "credentials": {
+      "emailOptional": "Email channel (optional) — register SMTP, AWS SES, Resend (SMTP/API) or NHN Cloud to use email nodes in journeys.",
+      "none": "No credentials registered yet.",
+      "email": "Email",
+      "alimtalk": "Kakao Alimtalk",
+      "verified": "Verified ✓",
+      "verifyFailed": "Verification failed",
+      "verifying": "Verifying…",
+      "invalidJson": "Not valid JSON",
+      "fcmLabel": "FCM — service account JSON",
+      "fcmFailed": "Registration failed — check the JSON fields (project_id, private_key, client_email)",
+      "fcmSubmit": "Register FCM",
+      "apnsLabel": "APNs — p8 key",
+      "apnsFailed": "Registration failed — check your input",
+      "apnsSubmit": "Register APNs"
+    },
+    "snippetHints": {
+      "curlLabel": "curl (test right now)",
+      "device": {
+        "ios": "Real devices can't reach localhost — use your PC's LAN IP on the same Wi-Fi (e.g. http://192.168.0.10:PORT) or an HTTPS tunnel URL.",
+        "android": "Real devices can't reach localhost — use your PC's LAN IP on the same Wi-Fi (e.g. http://192.168.0.10:PORT) or an HTTPS tunnel URL. Emulator: http://10.0.2.2:PORT",
+        "rn": "Real devices can't reach localhost — use your PC's LAN IP on the same Wi-Fi (e.g. http://192.168.0.10:PORT) or an HTTPS tunnel URL. Android emulator: http://10.0.2.2:PORT",
+        "flutter": "Real devices can't reach localhost — use your PC's LAN IP on the same Wi-Fi (e.g. http://192.168.0.10:PORT) or an HTTPS tunnel URL. Android emulator: http://10.0.2.2:PORT"
+      }
+    },
+    "skipForNow": "Skip for now",
+    "skipNote": "Explore the dashboard first. Saved settings are kept. Return anytime using “Open onboarding wizard” on the dashboard."
+  },
+  "logs": {
+    "backToDashboard": "← Dashboard",
+    "title": "Message log",
+    "failureBanner": "⚠ Failure rate in the last hour {rate}% — check credential status",
+    "status": {
+      "all": "All",
+      "sent": "Sent",
+      "failed": "Failed",
+      "duplicate": "Rejected duplicate",
+      "skipped_unreachable": "Unreachable"
+    },
+    "col": {
+      "time": "Time",
+      "user": "User",
+      "channel": "Channel",
+      "status": "Status",
+      "failure": "Failure reason"
+    },
+    "empty": "No log entries."
+  },
+  "users": {
+    "backToDashboard": "← Dashboard",
+    "title": "User search",
+    "placeholder": "external_id or email (exact match)",
+    "search": "Search",
+    "empty": "No matching users.",
+    "anonymous": "(anonymous)"
+  },
+  "segments": {
+    "backToDashboard": "← Dashboard",
+    "title": "Segments",
+    "new": "New segment",
+    "loading": "Loading…",
+    "empty": "No segments yet. Create your first one.",
+    "approxCount": "~{count} users",
+    "notEvaluated": "Not evaluated",
+    "updated": "updated",
+    "saved": "Segment saved.",
+    "asOf": "Evaluated {time}"
+  },
+  "audit": {
+    "backToDashboard": "← Dashboard",
+    "title": "Audit log",
+    "loading": "Loading…",
+    "noPermission": "You don't have permission to view the audit log.",
+    "recent": "Recent audit entries ({count})",
+    "col": {
+      "time": "Time (UTC)",
+      "actor": "Actor",
+      "action": "Action",
+      "target": "Target",
+      "detail": "Details"
+    },
+    "loadingEntries": "Loading audit log…",
+    "empty": "No entries.",
+    "footnote": "Security-sensitive actions are recorded: sign-in, 2FA, team, keys, credentials, organization settings. Latest 200 shown.",
+    "tool": "MCP tool call · {name}",
+    "actions": {
+      "installation": {
+        "complete": "Installation completed"
+      },
+      "auth": {
+        "login": "Signed in",
+        "login_failed": "Sign-in failed",
+        "logout": "Signed out",
+        "rate_limited": "Sign-in rate limited"
+      },
+      "app": {
+        "settings_update": "App settings updated"
+      },
+      "member": {
+        "create": "Member added",
+        "remove": "Member removed",
+        "role_change": "Role changed",
+        "totp_disable": "2FA disabled",
+        "totp_enable": "2FA enabled",
+        "totp_reset": "2FA reset"
+      },
+      "tenant": {
+        "require_2fa": "Organization 2FA policy changed",
+        "delete_requested": "Organization deletion requested",
+        "delete_cancelled": "Organization deletion cancelled"
+      },
+      "apikey": {
+        "rotate": "SDK key rotated",
+        "create": "Server key issued",
+        "revoke": "API key revoked"
+      },
+      "credential": {
+        "upsert": "Delivery credentials saved",
+        "delete": "Delivery credentials deleted"
+      },
+      "attribute": {
+        "delete": "Attribute deleted"
+      },
+      "channel_connector": {
+        "upsert": "Channel connector saved"
+      },
+      "alimtalk_template": {
+        "sync": "Alimtalk templates synced"
+      },
+      "alimtalk_sender": {
+        "create": "Alimtalk sender added",
+        "update": "Alimtalk sender updated",
+        "delete": "Alimtalk sender deleted"
+      },
+      "email_template": {
+        "create": "Email template created",
+        "update": "Email template updated",
+        "delete": "Email template deleted"
+      },
+      "segment_draft": {
+        "create": "Segment draft created",
+        "update": "Segment draft updated",
+        "promote": "Segment draft promoted"
+      },
+      "journey_draft": {
+        "create": "Journey draft created",
+        "update": "Journey draft updated"
+      },
+      "mcp": {
+        "connection": {
+          "authorize": "AI connection authorized",
+          "refresh_reuse": "Refresh token reuse detected",
+          "token_revoke": "Connection token revoked",
+          "revoke": "AI connection revoked",
+          "customer_access": "Customer access changed"
+        }
+      },
+      "in_app": {
+        "campaign": {
+          "create": "In-app campaign created",
+          "update": "In-app campaign updated",
+          "publish": "In-app campaign published",
+          "pause": "In-app campaign paused"
+        },
+        "revision": {
+          "review": "In-app revision reviewed",
+          "create": "In-app revision created"
+        },
+        "pairing": {
+          "create": "Device pairing requested"
+        },
+        "device": {
+          "confirm": "Device pairing confirmed",
+          "revoke": "Device pairing revoked"
+        },
+        "test": {
+          "create": "In-app test created"
+        }
+      }
+    },
+    "fields": {
+      "outcome": "Outcome",
+      "trigger": "Trigger",
+      "stage": "Authentication stage",
+      "layer": "Limit type"
+    },
+    "values": {
+      "ended": "Ended",
+      "logout": "Sign-out",
+      "password": "Password",
+      "email": "Email",
+      "ip": "IP address"
+    }
+  },
+  "data": {
+    "backToDashboard": "← Dashboard",
+    "title": "Data",
+    "tabAttributes": "Attribute dictionary",
+    "tabErrors": "Ingestion errors",
+    "attr": {
+      "key": "Key",
+      "type": "Type",
+      "segments": "Referencing segments",
+      "lastSeen": "Last seen",
+      "delete": "Delete",
+      "referenced": "Referenced by segments: {segments} — press Delete again to force.",
+      "empty": "No custom attributes collected yet.",
+      "observed": "Collected attributes"
+    },
+    "errors": {
+      "title": "Ingestion errors (type mismatch · schema rejections)",
+      "time": "Time",
+      "endpoint": "Endpoint",
+      "reason": "Reason",
+      "detail": "Details",
+      "empty": "No ingestion errors. 👍"
+    },
+    "tabEvents": "Events"
+  },
+  "team": {
+    "backToDashboard": "← Dashboard",
+    "title": "Team",
+    "loading": "Loading…",
+    "noPermission": "You don't have permission to manage the team.",
+    "requestFailed": "Request failed",
+    "members": "Members ({count})",
+    "col": {
+      "email": "Email",
+      "name": "Name",
+      "role": "Role",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "totpOn": "On",
+    "totpOff": "Off",
+    "confirmReset": "Reset 2FA for {email}? (their sessions are revoked too)",
+    "reset2fa": "Reset 2FA",
+    "confirmRemove": "Remove {email}? (sessions revoked, sign-in blocked)",
+    "remove": "Remove",
+    "loadingMembers": "Loading members…",
+    "rules": "· At least one Owner can't be demoted or removed. · Only Owners can assign or manage the Owner role. · Changing a role or removing a member revokes their sessions immediately.",
+    "invite": {
+      "title": "Add member",
+      "password": "Initial password",
+      "adding": "Adding…",
+      "add": "Add",
+      "note": "Self-hosted: an admin sets the initial password (email invite links come later)."
+    },
+    "added": "Team member added.",
+    "lastOwner": "At least one active owner is required.",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Administrator",
+      "editor": "Editor",
+      "viewer": "Viewer"
+    },
+    "status": {
+      "active": "Active",
+      "disabled": "Disabled",
+      "invited": "Invited"
+    }
+  },
+  "settings": {
+    "unlink": "Unlink SSO account",
+    "loading": "Loading…",
+    "backToDashboard": "← Dashboard",
+    "title": "Settings",
+    "forced": {
+      "title": "Two-factor enrollment required",
+      "body": "Your organization requires 2FA before you can use the console. Register an authenticator app below."
+    },
+    "timezone": "Timezone",
+    "quiet": {
+      "title": "Quiet Hours",
+      "start": "Start",
+      "end": "End",
+      "policy": "Policy",
+      "delay": "Send at next allowed time",
+      "skip": "Skip sending",
+      "note": "Transactional messages bypass quiet hours. This enforces the Korean night-time ad restriction (21:00–08:00)."
+    },
+    "cap": {
+      "title": "Frequency Cap",
+      "max": "Max per user",
+      "per24h": "per 24 hours"
+    },
+    "saving": "Saving…",
+    "save": "Save",
+    "saved": "✓ Saved",
+    "saveFailed": "Save failed",
+    "loadingApp": "Loading app settings…",
+    "twofa": {
+      "title": "Two-factor authentication (2FA)",
+      "on": "Enabled",
+      "off": "Disabled",
+      "protected": "Your sign-in is protected by an authenticator app.",
+      "disablePlaceholder": "Code to disable",
+      "disable": "Disable 2FA",
+      "badCode": "Invalid code",
+      "intro": "Strengthen sign-in security with an authenticator app (Google Authenticator etc.).",
+      "setup": "Set up 2FA",
+      "enrollHint": "Add the key below to your authenticator app, then enter the 6-digit code.",
+      "otpauth": "Add via otpauth link",
+      "codePlaceholder": "6-digit code",
+      "confirm": "Verify & enable",
+      "activated": "2FA is now enabled.",
+      "backupHint": "Store these backup codes somewhere safe. Each code works once.",
+      "done": "Done",
+      "loadFailed": "Could not load security settings. Please try again."
+    },
+    "org": {
+      "title": "Organization security",
+      "require2fa": "Require 2FA for everyone",
+      "require2faHint": "When on, members without 2FA must enroll at their next sign-in before using the console.",
+      "danger": "Danger zone — delete organization",
+      "scheduled": "Deletion scheduled. Purge after:",
+      "restore": "Cancel deletion (restore)",
+      "graceHint": "Recoverable within a 7-day grace period; permanently purged afterwards.",
+      "confirmDelete": "Yes, request deletion",
+      "cancel": "Cancel",
+      "requestDelete": "Request organization deletion"
+    }
+  },
+  "journeys": {
+    "dashboard": "Dashboard",
+    "title": "Campaigns · Journeys",
+    "subtitle": "Connect the moments that reach your customers and design the flow of messages.",
+    "new": "New journey",
+    "listLabel": "Journey list",
+    "statusFilterLabel": "Journey status filter",
+    "filter": {
+      "all": "All",
+      "draft": "Draft",
+      "active": "Active",
+      "paused": "Paused",
+      "archived": "Archived"
+    },
+    "searchPlaceholder": "Search journey name",
+    "clearSearch": "Clear search",
+    "error": {
+      "loginTitle": "Sign-in required",
+      "appTitle": "Couldn't load app info",
+      "listTitle": "Couldn't load journeys",
+      "loginBody": "Sign in and check the journey list again.",
+      "retryBody": "Check your connection and try again.",
+      "login": "Sign in",
+      "retry": "Reload"
+    },
+    "noApp": {
+      "title": "Set up an app first",
+      "body": "Once your app is set up, you can build customer flows.",
+      "cta": "Set up app"
+    },
+    "loading": "Loading journeys.",
+    "empty": {
+      "title": "Create your first journey",
+      "body": "From entry conditions to messages, connect the moments your customers need.",
+      "cta": "Create journey"
+    },
+    "noMatch": {
+      "title": "No journeys match",
+      "body": "Try a different name or change the status filter.",
+      "reset": "Reset filters"
+    },
+    "col": {
+      "journey": "Journey",
+      "status": "Status",
+      "updated": "Last updated"
+    },
+    "footer": {
+      "filtered": "Showing {shown, number} of {total, number}",
+      "total": "{total, plural, one {# journey} other {# journeys}}",
+      "sort": "Recently updated"
+    },
+    "category": {
+      "transactional": "Transactional",
+      "marketing": "Marketing"
+    },
+    "row": {
+      "updated": "Updated",
+      "kst": "{time} (Korea time)",
+      "unknownTime": "Time unavailable"
+    },
+    "starters": {
+      "title": "Start with a moment that matters.",
+      "description": "Choose a starting point. Make the event, timing and message your own.",
+      "draftOnly": "Opens an editable draft",
+      "use": "Use this journey",
+      "welcome": {
+        "name": "Welcome new users",
+        "description": "A thoughtful first hello, right when they join.",
+        "path": "Sign up → 10 minutes → Push",
+        "pushTitle": "A good place to start",
+        "pushBody": "Your next favorite thing is waiting. Take a look around."
+      },
+      "return": {
+        "name": "Bring them back",
+        "description": "Continue the conversation after a meaningful visit. Exit when they purchase.",
+        "path": "Product viewed → 1 day → Push",
+        "pushTitle": "Still on your mind?",
+        "pushBody": "Pick up where you left off. Your next discovery is just a tap away."
+      },
+      "update": {
+        "name": "Share an update",
+        "description": "Keep subscribers in the loop when their content changes.",
+        "path": "Content updated → Push",
+        "pushTitle": "Content you follow has an update",
+        "pushBody": "Tap to see what changed in the content you follow."
+      }
+    },
+    "activated": "Activated journey “{name}”."
+  },
+  "userDetail": {
+    "loading": "Loading…",
+    "notFound": "User not found.",
+    "backToUsers": "← User search",
+    "anonymous": "(anonymous user)",
+    "subscription": "Subscription: push {push}",
+    "optedIn": "opted in",
+    "optedOut": "opted out",
+    "devices": "Devices",
+    "noDevices": "No devices",
+    "token": "Token",
+    "tokenStatus": {
+      "active": "active",
+      "invalid": "invalid",
+      "expired": "expired"
+    },
+    "permission": "Permission",
+    "perm": {
+      "granted": "granted",
+      "denied": "denied",
+      "undetermined": "undetermined"
+    },
+    "noToken": "No token",
+    "attributes": "Attributes",
+    "journeys": "Journeys",
+    "noJourneys": "No active journeys",
+    "node": "node",
+    "messages": "Message history",
+    "noMessages": "No messages sent",
+    "activity": "Recent activity"
+  },
+  "alimtalk": {
+    "backToDashboard": "← Dashboard",
+    "title": "AlimTalk settings",
+    "subtitle": "Pick a vendor → enter settings → sender profile → approved templates. Journey AlimTalk nodes go out through the vendor wired here.",
+    "loading": "Loading…",
+    "error": {
+      "noApp": "App not found",
+      "noWiring": "No connector is wired"
+    },
+    "field": {
+      "secret": "(secret)"
+    },
+    "destination": {
+      "withSlot": "Stored in credentials as {name} · also in the {slot} slot",
+      "plain": "Stored in credentials under this exact name"
+    },
+    "report": {
+      "accepted": "accepted",
+      "sent": "sent",
+      "delivered": "delivered",
+      "read": "read",
+      "failed": "failed",
+      "none": "No reported states are declared — delivery results can't be collected.",
+      "summary": "Reports {supported}",
+      "summaryUnsupported": "Reports {supported} · no {unsupported}"
+    },
+    "messageType": {
+      "BA": "Basic",
+      "EX": "Extended info",
+      "AD": "Ad add-on",
+      "MI": "Mixed",
+      "unknown": "Unknown"
+    },
+    "adTemplateNotice": "Advertising template — night-time sending (21:00–08:00) is restricted and opt-outs apply.",
+    "missingInVendorNotice": "Gone from the vendor's template list — deleted on the vendor side or the sender profile changed. This template can't be sent.",
+    "templateStatus": {
+      "approved": "Approved",
+      "pending": "In review",
+      "rejected": "Rejected",
+      "unknown": "Unknown status",
+      "missingInVendor": "Missing at vendor",
+      "blockedWithVendor": "{label} (vendor status {vendorStatus})"
+    },
+    "vendor": {
+      "title": "Vendor",
+      "loading": "Loading connectors…",
+      "loadFailed": "Couldn't load the connector list.",
+      "none": "No AlimTalk connector is installed in this deployment. Put a vendor manifest in <code>deploy/connectors/</code>, mount the same directory into the API and worker, then reopen this page.",
+      "selectLabel": "AlimTalk vendor"
+    },
+    "wiring": {
+      "checking": "Checking wiring…",
+      "none": "No vendor is wired yet. Enter settings below and save to send through this vendor.",
+      "current": "Currently wired:",
+      "enabled": "sending on",
+      "disabled": "sending off",
+      "viewingOther": "You're viewing a different vendor. Saving will change the wiring."
+    },
+    "setup": {
+      "title": "Settings · {name}",
+      "credentials": "Vendor credentials",
+      "noCredentialSchema": "This connector's manifest has no credentials schema — check the deployment's manifest.",
+      "config": "App settings (not secret)",
+      "nothingToSave": "Nothing to save. Fill in the fields above.",
+      "required": "Required: {fields}",
+      "saving": "Saving…",
+      "save": "Save settings",
+      "wire": "Wire this vendor",
+      "stop": "Stop sending",
+      "resume": "Resume sending",
+      "saved": "Saved — the worker is verifying (a few seconds). Check the status below.",
+      "saveFailed": "Save failed",
+      "stopped": "Sending stopped.",
+      "resumed": "Sending resumed.",
+      "changeFailed": "Change failed",
+      "pollingNote": "This vendor collects results by polling, so there's no webhook to register. The worker periodically re-queries unresolved sends to fill in delivered/failed."
+    },
+    "summary": {
+      "unknownVendor": "Unknown vendor",
+      "version": "version {version}",
+      "inProcess": "built into worker",
+      "remoteHttp": "remote HTTP",
+      "openConsole": "Open vendor console",
+      "docs": "Integration docs"
+    },
+    "verify": {
+      "checking": "Checking verification…",
+      "none": "No AlimTalk credentials registered.",
+      "label": "Verification:",
+      "verified": "Verified",
+      "error": "Verification failed",
+      "pending": "Verifying (checks every 5s)"
+    },
+    "webhook": {
+      "title": "Webhook URL to register in the vendor console",
+      "hint": "Register this URL in the vendor's result callback settings so delivered/failed are counted.",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "externalLink": {
+      "newTab": "(opens in a new tab)"
+    },
+    "senders": {
+      "title": "Sender profiles",
+      "empty": "No sender profiles yet. Add the sender profile key issued by Kakao Business Message.",
+      "noChannelName": "(no channel name)",
+      "default": "Default",
+      "disabled": "Disabled",
+      "remove": "Remove",
+      "addTitle": "Add sender profile",
+      "keyLabel": "Sender profile key ({n} chars)",
+      "keyPlaceholder": "senderKey issued by Kakao",
+      "keyCount": "{n}/{max} chars",
+      "keyLengthError": "The sender profile key must be {n} characters.",
+      "channelName": "Channel name (optional)",
+      "channelNamePlaceholder": "@nudgeon",
+      "setDefault": "Set as default sender profile",
+      "adding": "Adding…",
+      "add": "Add sender profile",
+      "added": "Sender profile added.",
+      "addFailed": "Add failed",
+      "removed": "Sender profile removed. Cached templates for this profile are removed too.",
+      "removeFailed": "Remove failed"
+    },
+    "templates": {
+      "title": "Approved templates",
+      "sync": "Sync",
+      "syncing": "Requesting…",
+      "syncRequested": "Sync requested — refresh the list in a few seconds.",
+      "syncFailed": "Sync request failed.",
+      "needSender": "Add a sender profile first. Templates belong to a sender profile (Kakao channel).",
+      "empty": "No cached templates. Run a sync to pull approved templates from the vendor.",
+      "col": {
+        "code": "Code",
+        "name": "Name",
+        "type": "Type",
+        "status": "Approval",
+        "variables": "Variables"
+      },
+      "missingKeptNote": "It stays in the list because unsynced templates skip pre-send validation — removing it would silently disable that guard. Check whether any journey still references this template.",
+      "noName": "(no name)",
+      "adBadge": "Ad",
+      "vendorStatus": "vendor {status}",
+      "noVariables": "None"
+    }
+  },
+  "emailTemplates": {
+    "backToDashboard": "← Dashboard",
+    "title": "Email templates",
+    "subtitle": "HTML templates · '{{variable}}' personalization · live preview · test send",
+    "externalLink": "(opens in a new tab)",
+    "list": {
+      "title": "Templates",
+      "new": "+ New template",
+      "empty": "No templates yet.",
+      "pick": "Select a template on the left or create a new one."
+    },
+    "editor": {
+      "defaultHtml": "'<h1>Hello {{name}}</h1>\n<p>Welcome to __PRODUCT_NAME__.</p>'",
+      "defaultVars": "name=Jane Doe",
+      "requestFailed": "Request failed",
+      "edit": "Edit template",
+      "new": "New template",
+      "name": "Name",
+      "subject": "Subject ('{{variables}}' allowed)",
+      "subjectPlaceholder": "Welcome, '{{name}}'",
+      "html": "HTML body ('{{variables}}' allowed)",
+      "saving": "Saving…",
+      "save": "Save",
+      "confirmDelete": "Delete this template?",
+      "delete": "Delete"
+    },
+    "test": {
+      "title": "Preview · Test send",
+      "vars": "Preview variables (key=value, one per line)",
+      "subjectPreview": "Subject preview:",
+      "to": "Test recipient email",
+      "provider": "Provider",
+      "autoProvider": "Auto (active provider)",
+      "sending": "Sending…",
+      "send": "Send test",
+      "queued": "Test send queued — check your inbox / provider logs",
+      "noProvider": "No verified email provider — register and verify one under ‘Email provider’ on the left first.",
+      "providerHint": "If no provider is selected, the active (most recently verified) one is used. Configured providers: {providers}"
+    },
+    "provider": {
+      "title": "Email provider",
+      "registered": "Registered — the worker is verifying (a few seconds). Check status in the list.",
+      "registerFailed": "Registration failed",
+      "registeredList": "Registered:",
+      "status": {
+        "verified": "verified",
+        "error": "verification failed",
+        "pending": "verifying"
+      },
+      "verifyFailed": "{provider} verification failed: {detail}",
+      "preset": {
+        "smtp": "Generic SMTP",
+        "ses": "AWS SES (SMTP)",
+        "resend_smtp": "Resend (SMTP)",
+        "nhn": "NHN Cloud (API)",
+        "resend": "Resend (API)"
+      },
+      "resend": {
+        "checkDomain": "Check domain status",
+        "setup": "Set up Resend",
+        "apiKeys": "Create API key",
+        "domains": "Verify sending domain",
+        "webhooks": "Register webhook",
+        "emails": "Send logs",
+        "smtpFixed": "Host <code>smtp.resend.com</code> · port <code>465</code> (TLS) · username <code>resend</code> are fixed.",
+        "getKey": "Get a key",
+        "setupWebhook": "Set up webhook",
+        "verifyDomain": "Verify domain"
+      },
+      "field": {
+        "host": "Host",
+        "port": "Port",
+        "username": "Username",
+        "password": "Password",
+        "region": "Region",
+        "sesUsername": "SMTP username (SES)",
+        "sesPassword": "SMTP password (SES)",
+        "resendSmtpPassword": "Password = Resend API key",
+        "resendApiKey": "Resend API key",
+        "webhookSecret": "Webhook signing secret (optional)",
+        "fromEmail": "From email",
+        "fromName": "From name"
+      },
+      "registering": "Registering…",
+      "register": "Register / replace provider"
+    },
+    "webhook": {
+      "title": "Register Resend webhook (delivered · opened · clicked · bounced stats)",
+      "guide": "In the Resend dashboard go to Webhooks → Add Endpoint, register the URL below, and paste the issued Signing secret into ‘Webhook signing secret’ above.",
+      "copied": "Copied",
+      "copy": "Copy",
+      "events": "Events to enable: {events}",
+      "open": "Open Resend webhooks page"
+    }
+  },
+  "journeyEditor": {
+    "model": {
+      "tools": {
+        "message": {
+          "label": "Push message",
+          "description": "Send a notification to customers"
+        },
+        "delay": {
+          "label": "Wait",
+          "description": "Wait for a set amount of time"
+        },
+        "branch": {
+          "label": "Condition",
+          "description": "Split by whether a condition is met"
+        },
+        "event_wait": {
+          "label": "Wait for event",
+          "description": "Event or timeout"
+        },
+        "ab_split": {
+          "label": "A/B split",
+          "description": "Split customers by ratio"
+        }
+      },
+      "unit": {
+        "1": "sec",
+        "60": "min",
+        "3600": "hr",
+        "86400": "day"
+      },
+      "duration": {
+        "1": "{count, number}s",
+        "60": "{count, number}m",
+        "3600": "{count, number}h",
+        "86400": "{count, number}d",
+        "unset": "Wait time not set"
+      },
+      "check": {
+        "nameRequired": "Enter a journey name.",
+        "nameTooLong": "Journey names can be up to 200 characters.",
+        "delay": "Set the wait time to a whole number of at least 1 second.",
+        "eventWaitTimeout": "Set the event wait timeout to a whole number of at least 1 second.",
+        "abWeight": "Enter each A/B path ratio as a whole number from 1 to 99%.",
+        "reentry": "Set the re-entry wait to a whole number of at least 1 day.",
+        "nonFiniteNumber": "Check the numbers and lookback windows in your conditions. A numeric field is empty."
+      }
+    },
+    "inspector": {
+      "kinds": {
+        "entry": {
+          "title": "Entry",
+          "description": "Who starts this journey, and when?",
+          "helper": "Customers who enter go through each step in canvas order."
+        },
+        "exit": {
+          "title": "Exit & re-entry",
+          "description": "Decide what happens after the goal is reached.",
+          "helper": "Without an exit event, the journey completes after the last step."
+        },
+        "message": {
+          "title": "Message",
+          "description": "Write what you want to tell your customers.",
+          "helper": "Select another step on the canvas to see its settings."
+        },
+        "delay": {
+          "title": "Wait",
+          "description": "Leave some time before the next step.",
+          "helper": "After the set time passes, the journey continues to the next step."
+        },
+        "branch": {
+          "title": "Condition",
+          "description": "Split the next path by customer conditions.",
+          "helper": "Customers who meet the condition and those who don't each follow one path."
+        },
+        "event_wait": {
+          "title": "Wait for event",
+          "description": "Wait for the customer's next action.",
+          "helper": "When the event arrives, the matched path runs; when the time limit passes, the timeout path runs."
+        },
+        "ab_split": {
+          "title": "A/B split",
+          "description": "Split customers by ratio to compare.",
+          "helper": "Each customer follows exactly one path. Assignments in the running version are kept."
+        }
+      },
+      "empty": {
+        "label": "Step settings",
+        "title": "Select a step",
+        "body": "Select the entry or a step on the canvas to see its settings here."
+      },
+      "header": {
+        "stepOrdinal": "Step {n, number}",
+        "entryEyebrow": "Journey start",
+        "exitEyebrow": "Journey end",
+        "readOnly": "Read only",
+        "manage": "Manage step",
+        "manageLabel": "Manage selected step",
+        "moveUp": "Move step up",
+        "moveUpTitle": "Move up",
+        "moveDown": "Move step down",
+        "moveDownTitle": "Move down",
+        "remove": "Delete step",
+        "minOneStep": "At least one step is required"
+      },
+      "entry": {
+        "type": "Start type",
+        "blast": "Segment blast",
+        "trigger": "On event",
+        "segment": "Target segment",
+        "loadingSegments": "Loading segments…",
+        "chooseSegment": "Select a segment",
+        "savedSegment": "Saved segment",
+        "unavailableSuffix": "unavailable",
+        "loadFailed": "Couldn't load segments.",
+        "retry": "Reload",
+        "keepSelection": "Your saved selection is kept.",
+        "unavailableHelp": "This segment is currently unavailable. Choose another target.",
+        "noSegments": "No segments available. Create a target segment first.",
+        "blastHelp": "Customers in the selected segment start the journey together.",
+        "lastCount": "Last count",
+        "lastCountValue": "{count, number}<small> people</small>",
+        "triggerEvent": "Entry event",
+        "triggerPlaceholder": "e.g. product_viewed",
+        "triggerHelp": "Enter the exact event name your app collects.",
+        "segmentPreserved": "The existing segment filter is preserved. Segment filters for trigger entry aren't supported yet.",
+        "category": "Message category",
+        "marketing": "Marketing",
+        "transactional": "Transactional",
+        "marketingHelp": "Applies opt-in, quiet hours and frequency caps.",
+        "transactionalHelp": "Transactional messages skip opt-in, quiet hours and frequency caps. Choose based on the message's purpose."
+      },
+      "exit": {
+        "conversionEvent": "Goal event",
+        "optional": "Optional",
+        "conversionPlaceholder": "e.g. purchase_completed",
+        "conversionHelp": "When this event occurs, the customer leaves the journey. Leave empty to run through the last step.",
+        "reentry": "Re-entry",
+        "keepExisting": "Keep existing setting",
+        "never": "Never re-enter",
+        "always": "Always allow",
+        "afterDays": "Allow after a period",
+        "reentryHelp": "When the same customer may enter this journey again.",
+        "reentryTriggerOnly": "Re-entry policy applies only to journeys that start on an event.",
+        "reentryDays": "Re-entry wait",
+        "daysAfter": "days later",
+        "reentryDaysKept": "The saved value is kept; switch to event entry to edit it.",
+        "reentryDaysHelp": "Customers can re-enter after the set period.",
+        "reentryDaysInvalid": "Enter a whole number between 1 and 106751 days.",
+        "completionTitle": "Natural completion",
+        "completionBody": "The journey completes after the last step."
+      },
+      "message": {
+        "channel": "Channel",
+        "channelLabel": "Delivery channel",
+        "channels": {
+          "push": "Push",
+          "email": "Email",
+          "alimtalk": "Alimtalk"
+        }
+      },
+      "push": {
+        "title": "Title",
+        "titlePlaceholder": "Say a warm hello",
+        "body": "Body",
+        "bodyPlaceholder": "Write what you want to tell your customers.",
+        "variableHelp": "Use the name variable in title and body",
+        "previewLabel": "Push notification preview",
+        "previewTitle": "Notification preview",
+        "now": "now",
+        "titleFallback": "Message title",
+        "bodyFallback": "Your message will appear here.",
+        "caption": "Preview only · actual rendering varies by device.",
+        "preserved": "Existing image URL and deep link are preserved. Journey sends currently deliver only title and body."
+      },
+      "email": {
+        "zipFailed": "Couldn't load the ZIP template.",
+        "subject": "Subject ('{{variables}}' allowed)",
+        "subjectPlaceholder": "Hello '{{first_name}}'",
+        "sourceMode": "Authoring mode",
+        "htmlMode": "Write HTML",
+        "zipMode": "ZIP template",
+        "html": "HTML body ('{{variables}}' allowed)",
+        "htmlPlaceholder": "<h1>Hello '{{first_name}}'</h1>",
+        "importedEditable": "You can keep editing the imported template here.",
+        "applied": "Applied to current HTML",
+        "notApplied": "Not applied yet",
+        "fileCount": "{count, number} files",
+        "preview": "Preview",
+        "checking": "Checking ZIP archive…",
+        "importTitle": "Import ZIP template",
+        "checkingBody": "Checking file count, size and HTML safety.",
+        "importBody": "Upload index.html with images and CSS as a single ZIP.",
+        "loading": "Loading…",
+        "chooseZip": "Choose ZIP file",
+        "chooseAnother": "Choose another ZIP file",
+        "previewHelp": "Before applying, review desktop and mobile previews in a separate view.",
+        "provider": "Sender",
+        "autoProvider": "Automatic (active sender)",
+        "noProvider": "No verified email sender — register and verify one under ‘Email templates > Email senders’ first."
+      },
+      "delay": {
+        "duration": "Wait time",
+        "amountPlaceholder": "Enter a number",
+        "unit": "Unit",
+        "help": "Waits the set time, then moves to the next step.",
+        "invalid": "Enter a wait time that is a whole number of at least 1 second.",
+        "summary": "Time spent waiting at this step",
+        "checkTime": "Check the time",
+        "totalSeconds": "{count, number} seconds total",
+        "lastWarning": "The last step is a wait. After it passes, the journey ends without further sends."
+      }
+    },
+    "decision": {
+      "ops": {
+        "eq": "equals",
+        "neq": "does not equal",
+        "gt": "greater than",
+        "gte": "at least",
+        "lt": "less than",
+        "lte": "at most",
+        "in": "is one of",
+        "contains": "array contains",
+        "exists": "has a value",
+        "not_exists": "has no value",
+        "before": "before date",
+        "after": "after date",
+        "in_last_days": "within last N days",
+        "not_in_last_days": "not within last N days"
+      },
+      "logicAnd": "All must match · AND",
+      "logicOr": "Any may match · OR",
+      "editorLabel": "Customer branch conditions",
+      "groupsIntro": "Groups below:",
+      "groupLogicLabel": "How groups combine",
+      "group": "Condition group {n, number}",
+      "groupConditionLogicLabel": "How conditions combine in group {n, number}",
+      "removeGroup": "Delete group",
+      "removeGroupLabel": "Delete condition group {n, number}",
+      "condition": "Condition {n, number}",
+      "removeConditionLabel": "Delete condition {n, number} in group {group, number}",
+      "conditionRef": "Group {group, number} condition {n, number}",
+      "addCondition": "Add condition",
+      "addGroup": "Add condition group",
+      "editorHelp": "Evaluated once when the customer reaches the branch, using profile attributes and collected behavior. Behavior aggregates may lag.",
+      "fieldLabel": {
+        "type": "{label} type",
+        "attributeKey": "{label} attribute name",
+        "op": "{label} comparison",
+        "eventName": "{label} event name",
+        "performed": "{label} performed",
+        "windowDays": "{label} lookback days",
+        "valueType": "{label} value type",
+        "value": "{label} value",
+        "list": "{label} value list"
+      },
+      "existingCondition": "Existing condition · {type}",
+      "typeAttribute": "Profile attribute",
+      "typeEvent": "Event behavior",
+      "attributeKeyPlaceholder": "e.g. country, plan",
+      "containsHelp": "Checks whether a string-array attribute contains this value.",
+      "eventPlaceholder": "e.g. purchase_completed",
+      "existingOp": "Existing operator · {op}",
+      "performed": "performed",
+      "notPerformed": "not performed",
+      "windowPrefix": "in the last",
+      "windowSuffix": "days",
+      "unsupportedEventOp": "Branches support only performed / not performed. The existing condition is kept until you change the selection.",
+      "unsupportedCondition": "This condition isn't supported in branches. The existing value is preserved; change the type to edit it.",
+      "keepExistingValue": "Keep existing value",
+      "valueString": "Text",
+      "valueNumber": "Number",
+      "valueBoolean": "True/false",
+      "booleanTrue": "true",
+      "booleanFalse": "false",
+      "valuePlaceholder": "Value to compare",
+      "listPlaceholder": "e.g. KR, JP, US",
+      "listHelp": "A comma-separated list of strings."
+    },
+    "eventWait": {
+      "event": "Event to wait for",
+      "timeout": "Time limit",
+      "required": "Required",
+      "unit": "Unit",
+      "timeoutHelp": "Waits up to {duration}.",
+      "timeoutInvalid": "Enter a time limit that is a whole number of at least 1 second.",
+      "receiptNote": "Only events first received by the server after reaching this step count. Re-sent events received before arrival are excluded.",
+      "offlineTitle": "Actions performed earlier on the device also count if they were offline and first reach the server after the wait starts.",
+      "offlineLabel": "Offline events ⓘ"
+    },
+    "abSplit": {
+      "pathName": "Path {n, number}",
+      "policy": "The same customer gets the same path even after re-entry.",
+      "pathLabelField": "Path {n, number} name",
+      "pathWeightField": "Path {n, number} ratio",
+      "removePathLabel": "Delete A/B path {n, number}",
+      "removeBlocked": "Delete the steps reachable only from this path first",
+      "removePathTitle": "Delete path · remaining ratio is split evenly",
+      "total": "Total ratio",
+      "addPath": "Add path",
+      "maxPaths": "up to 4",
+      "lockedHelp": "Paths and ratios of an activated experiment are fixed. Path names and targets can still be edited.",
+      "weightHelp": "Each ratio is a whole number of at least 1%, totaling 100%. Adding or removing a path splits ratios evenly.",
+      "renew": "Start a new experiment",
+      "experimentId": "Experiment ID · {id}"
+    },
+    "route": {
+      "title": "Next step connections",
+      "portNext": "Next step for the {port} path",
+      "missing": "Connection required",
+      "exit": "End journey",
+      "help": "Paths may merge into a shared next step. Connections that create a cycle or cut off another step can't be selected."
+    },
+    "alimtalk": {
+      "sender": "Sender profile",
+      "chooseSender": "Select sender profile",
+      "defaultSuffix": "(default)",
+      "noSenders": "No sender profiles registered — add one under ‘Alimtalk settings’ first.",
+      "template": "Approved template",
+      "chooseTemplate": "Select template",
+      "unnamed": "(unnamed)",
+      "templateMeta": "Type {type} · {count, number} variables",
+      "noTemplates": "No cached templates for this sender profile — sync under ‘Alimtalk settings > Approved templates’.",
+      "orphaned": "Template <c>{code}</c> referenced by this journey isn't in this sender profile's cache. It was removed at the vendor or belongs to another sender profile — as is, nothing will be sent.",
+      "notApproved": "The selected template isn't approved ({reason}) — switch to an approved template.",
+      "variableMapping": "Variable mapping",
+      "variablePlaceholder": "'{{profile_attribute}}' or fixed text",
+      "unmapped": "Unmapped",
+      "profileAttribute": "Profile attribute",
+      "literal": "Fixed text",
+      "variableHelp": "Write <c>'{{first_name}}'</c> to insert the profile value at send time.",
+      "missingVariables": "Variables without values: {list} — Alimtalk rejects empty values, so every send will fail.",
+      "staleVariables": "Mappings this template no longer uses: {list} — not used when sending.",
+      "preview": "Alimtalk preview",
+      "previewCaption": "The approved body with mapped values inserted. Variables without values stay as <c>'#{name}'</c>.",
+      "fallback": "Fallback (optional)",
+      "fallbackToggle": "Send an SMS if Alimtalk fails",
+      "fallbackType": "Fallback type",
+      "sms": "SMS (short)",
+      "lms": "LMS (long)",
+      "fallbackTitle": "Fallback title",
+      "fallbackTitlePlaceholder": "LMS title",
+      "fallbackText": "Fallback text",
+      "fallbackTextPlaceholder": "Text for customers who didn't receive the Alimtalk",
+      "fallbackHelp": "If the vendor supports fallback, it handles it directly. The sender number is set in the app settings under Alimtalk settings.",
+      "vendorNote": "The delivery vendor is set by the app's Alimtalk channel wiring — it isn't chosen in the journey, so switching vendors keeps this journey working."
+    },
+    "emailSheet": {
+      "title": "Preview before applying template",
+      "close": "Close preview",
+      "fileInfo": "Uploaded ZIP info",
+      "checked": "Checked",
+      "chooseAnother": "Choose another ZIP",
+      "checks": "ZIP check results",
+      "entryChecked": "{path} found",
+      "noExternalScripts": "No external scripts",
+      "imagesInlined": "{count, number} local images were inlined into the HTML.",
+      "imagePathsFixed": "Image paths resolved",
+      "showFiles": "Show {count, number} files",
+      "warnings": "Items cleaned up in the preview",
+      "previewSection": "Email template preview",
+      "viewport": "Preview width",
+      "refresh": "Refresh",
+      "iframeTitle": "{name} email preview",
+      "footerHint": "You can still edit the HTML after applying.",
+      "cancel": "Cancel",
+      "apply": "Use this template"
+    },
+    "ui": {
+      "breadcrumbs": "Current location",
+      "brandDashboard": "__PRODUCT_NAME__ dashboard",
+      "journeys": "Campaigns · Journeys",
+      "journeyExit": "Journey exit",
+      "next": "Next",
+      "status": {
+        "draft": "Draft",
+        "active": "Active",
+        "paused": "Paused",
+        "archived": "Archived"
+      },
+      "port": {
+        "true": "Met",
+        "false": "Not met",
+        "matched": "Event occurred",
+        "timeout": "Timed out",
+        "next": "Next"
+      }
+    },
+    "gate": {
+      "loadingTitle": "Loading your workspace",
+      "loadingBody": "Checking which app the journey belongs to.",
+      "loginTitle": "Sign-in required",
+      "errorTitle": "Couldn't load apps",
+      "loginBody": "Sign in and open the journey again.",
+      "errorBody": "Check your connection and try again.",
+      "login": "Sign in",
+      "retry": "Try again",
+      "noAppTitle": "Connect an app first",
+      "noAppBody": "Once your app is set up, you can build customer journeys.",
+      "connectApp": "Connect app"
+    },
+    "new": {
+      "customJourney": "Build a custom journey or use another channel",
+      "chooseMode": "Choose how to send your push",
+      "batchTitle": "Batch push",
+      "batchBody": "Send once to the customers in a selected segment.",
+      "eventTitle": "Event-triggered push",
+      "eventBody": "Start a send for a customer each time the selected event occurs.",
+      "preparingTitle": "Preparing the editor",
+      "preparingBody": "Checking which journey steps this server supports.",
+      "errorTitle": "Couldn't prepare the editor",
+      "loginBody": "Sign in again to create a journey.",
+      "errorBody": "Couldn't determine server support. Try again in a moment.",
+      "unsupportedTitle": "Graph journeys aren't supported",
+      "unsupportedBody": "Update all workers to a version that supports graph journeys. For Safe Boot, run JOURNEY_GRAPH_V2_ENABLED=true ./nudgeon up to enable them.",
+      "backToList": "Back to journeys"
+    },
+    "detail": {
+      "loadingTitle": "Loading the journey",
+      "loadingBody": "Preparing the saved flow and messages.",
+      "errorTitle": "Couldn't load the journey",
+      "errorBody": "Check your sign-in and the journey status. Nothing saved has changed.",
+      "backToList": "Back to list"
+    },
+    "editor": {
+      "apiError": {
+        "400": "Check your input. Connections or required fields may be invalid.",
+        "401": "Sign-in required. Sign in again and retry.",
+        "403": "You don't have permission to edit this journey.",
+        "404": "This journey can't be edited. Check its current status.",
+        "409": "The saved content or journey status changed, or the name is taken. Review and validate again.",
+        "default": "The request didn't complete. Check your connection and try again."
+      },
+      "requestFailed": "The request didn't complete. Please try again.",
+      "readErrorTitle": "Check the journey connections",
+      "readErrorBody": "Couldn't read the saved flow. The original was left unchanged.",
+      "durationCheck": "Check settings",
+      "durationNone": "None",
+      "zeroSeconds": "0s",
+      "feedback": {
+        "fieldEdit": "Step settings changed",
+        "inserted": "Added a {type} step.",
+        "undone": "Reverted to before: {description}.",
+        "connected": "Changed the next-step connection.",
+        "moved": "Reordered steps.",
+        "removed": "Deleted {count, plural, one {# step} other {# steps}}.",
+        "renewed": "Created a new A/B experiment. Adjust the split and save."
+      },
+      "editTitle": "Edit journey",
+      "newTitle": "Create journey",
+      "nameLabel": "Journey name",
+      "namePlaceholder": "New journey name",
+      "state": {
+        "busy": "Working…",
+        "dirty": "Unsaved",
+        "saved": "Saved"
+      },
+      "undoTitle": "Revert the last edit",
+      "undo": "Undo",
+      "saving": "Saving…",
+      "saveDraft": "Save draft",
+      "validating": "Validating…",
+      "leaveDraft": "Leave without saving your changes?",
+      "validateActivate": "Validate & activate",
+      "readOnly": "Read only",
+      "pausing": "Pausing…",
+      "pauseAndEdit": "Pause and edit",
+      "viewReport": "View report",
+      "pausedNote": "Wait timeouts keep running while paused. Existing customers continue on the version they entered with after resume.",
+      "unsupportedNote": "This server doesn't support graph journey editing, or support couldn't be determined. The saved flow is shown read-only.",
+      "dismiss": "Dismiss",
+      "validationLabel": "Validation results",
+      "validationTitle": "Review before activating",
+      "paletteLabel": "Journey step tools",
+      "addStep": "Add step",
+      "paletteHint1": "Inserted after the selected step.",
+      "paletteHint2": "On a branch, pick a path.",
+      "entrySettings": "Entry conditions",
+      "exitSettings": "Exit · re-entry",
+      "summaryLabel": "Journey summary",
+      "summaryMessages": "Messages",
+      "summaryWaitTitle": "Configured wait range along one path. Excludes quiet hours and processing delays.",
+      "summaryWait": "Wait per path ⓘ",
+      "onePathPerCustomer": "One path per customer",
+      "activation": {
+        "title": "Activate this journey?",
+        "entryMode": "Entry mode",
+        "estimatedAudience": "Estimated audience",
+        "onEvent": "Starts when the event fires",
+        "approxCount": "About {count} people",
+        "unknownCount": "Audience size unavailable",
+        "description": "After activation, customers who meet the entry conditions enter this journey. Message steps use the configured delivery channel.",
+        "back": "Go back and review",
+        "activating": "Activating…",
+        "confirm": "Activate journey"
+      },
+      "pushCredentialsWarning": "No verified push credentials. Set up FCM or APNs in onboarding to send push messages.",
+      "messageCount": "{count, plural, one {# message} other {# messages}}"
+    },
+    "canvas": {
+      "needsSetup": "Needs setup",
+      "start": "Start",
+      "connectPort": "Connect the {port} path",
+      "insertAfter": "Add a step after {label}",
+      "insertHere": "Add a step here",
+      "chooseStep": "Choose a step to add",
+      "addTo": "Add to {label}",
+      "controls": "Canvas view controls",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "zoomLevel": "Current zoom {percent, number} percent",
+      "fitView": "Fit whole flow",
+      "switchToScroll": "Switch to page scrolling",
+      "enableMove": "Enable canvas move mode",
+      "moveOn": "Move mode on",
+      "move": "Move canvas",
+      "entry": {
+        "eventLabel": "Event entry",
+        "customerLabel": "Customer entry",
+        "setEvent": "Set entry event",
+        "selectedSegment": "Selected segment",
+        "selectSegment": "Choose a target segment",
+        "detail": "Customers enter the journey when the conditions match.",
+        "aria": "Entry condition settings"
+      },
+      "node": {
+        "alimtalkLabel": "AlimTalk message",
+        "selectTemplate": "Choose an approved template",
+        "alimtalkDetail": "AlimTalk · approved template",
+        "emailLabel": "Email message",
+        "newEmail": "New email message",
+        "emailDetail": "Email · {provider}",
+        "activeProvider": "active provider",
+        "newPush": "New push message",
+        "writeMessage": "Select the message and write its content.",
+        "branchTitle": "{mode} · {count, number} conditions",
+        "allGroups": "All groups match",
+        "anyGroup": "Any group matches",
+        "setEvent": "Set the event to wait for",
+        "upTo": "Up to {duration}",
+        "abTitle": "{count, number} paths · fixed per customer"
+      },
+      "exit": {
+        "detail": "Ends after the chosen path completes",
+        "aria": "Exit condition settings"
+      },
+      "afterEntry": "After customer entry",
+      "region": "Journey flow canvas",
+      "heading": "Journey flow",
+      "headingNote": "{count, plural, one {# step} other {# steps}} · one path per customer",
+      "minimap": "Journey overview: drag to move, scroll to zoom"
+    },
+    "dialogs": {
+      "cancel": "Cancel",
+      "remove": {
+        "title": "Preview step deletion",
+        "description": "Review the flow after deleting “{title}”.",
+        "checkPath": "Check the path to delete.",
+        "keepPath": "Path to keep after deletion",
+        "removedCount": "{count, plural, one {# step} other {# steps}} will be deleted",
+        "sharedKept": "Shared steps {titles} and everything after them are kept.",
+        "note": "Only steps that become unreachable on the unselected paths are deleted with it. You can undo afterwards.",
+        "confirm": "Review and delete"
+      },
+      "path": {
+        "title": "Which path should it go on?",
+        "description": "Choose where to add the {type} step."
+      },
+      "renew": {
+        "title": "Start a new A/B experiment?",
+        "description": "A new experiment ID is issued for this split.",
+        "body1": "Customers on the newly activated version are reassigned by the split. You can change the number of paths and the split afterwards.",
+        "body2": "Customers already in progress keep their existing version and assignment. Current connections and messages are copied as is.",
+        "confirm": "Create experiment"
+      }
+    },
+    "graph": {
+      "readIssue": "Couldn't read the saved step connections. The original was preserved; an administrator should review it.",
+      "unsupportedNode": "This journey contains a step type this console doesn't support. The original was left unchanged.",
+      "invalidNodeId": "The new step's ID is invalid.",
+      "reselectPath": "Select the path to add to again.",
+      "portNotFound": "Couldn't find the path to connect.",
+      "targetNotFound": "Couldn't find the step to connect to.",
+      "backwardConnection": "Connections back to an earlier step aren't allowed.",
+      "detachesNodes": "This connection would detach existing steps from the flow. Check the impact under step deletion first.",
+      "moveOnlyLinear": "Only adjacent message and wait steps on the same path can be reordered.",
+      "removeTargetNotFound": "Couldn't find the step to delete.",
+      "chooseKeepPath": "Choose which path to keep after deletion.",
+      "keepPathNotFound": "Couldn't find the next path to keep.",
+      "needOneNode": "A journey needs at least one step.",
+      "selectAbSplit": "Select an A/B split.",
+      "duplicateExperimentId": "The experiment ID is already in use."
+    },
+    "persistence": {
+      "revisionMismatch": "Other edits were applied after saving. Review the content and validate again."
+    },
+    "zip": {
+      "unsafePath": "The ZIP contains an unsafe file path.",
+      "tooManyFiles": "A ZIP can contain at most {max, number} files.",
+      "entryTooLarge": "The ZIP contains a file larger than 8MB.",
+      "expandedTooLarge": "Uncompressed files must total 15MB or less.",
+      "suspiciousRatio": "A file has an unusually high compression ratio and was not opened.",
+      "nestedZip": "A ZIP can't contain another ZIP file.",
+      "cannotOpenCorrupt": "Couldn't open the ZIP. Make sure it isn't corrupted.",
+      "duplicatePath": "The ZIP contains two or more files with the same path.",
+      "cannotOpenFormat": "Couldn't open the ZIP. Make sure it's a standard ZIP file.",
+      "noHtml": "No HTML file found in the ZIP.",
+      "multipleHtml": "Several HTML files found. Rename the entry file to index.html.",
+      "unsafeHtml": "HTML with executable code or forms can't be used. Remove the scripts.",
+      "noDomParser": "This browser can't build the HTML preview.",
+      "cssNotUtf8": "{path} must be UTF-8 CSS.",
+      "zipTooLarge": "The ZIP must be 5MB or smaller.",
+      "noUsableFiles": "The ZIP has no usable files.",
+      "htmlNotUtf8": "{path} must be UTF-8 HTML.",
+      "finalTooLarge": "The final HTML including images must be 1,000,000 characters or fewer.",
+      "selectZip": "Choose a .zip file.",
+      "warning": {
+        "removedStyleImport": "Removed external style imports.",
+        "blockedExternalAssets": "Blocked image and font URLs outside the ZIP in the preview.",
+        "missingReference": "{reference} wasn't found and isn't shown.",
+        "removedExternalStylesheet": "Removed stylesheets outside the ZIP.",
+        "blockedExternalImages": "Blocked images outside the ZIP in the preview."
+      }
+    },
+    "report": {
+      "versionUnreadable": "This version's connections can't be displayed. The original definition and execution stats are unchanged.",
+      "arrived": "Arrived",
+      "waiting": "Waiting",
+      "waitingNow": "Waiting",
+      "completed": "Completed",
+      "failed": "Failed",
+      "times": "{count}×",
+      "countOf": "{count}",
+      "stepN": "Step {n, number}",
+      "type": {
+        "message": "Message",
+        "push": "Push message",
+        "email": "Email message",
+        "delay": "Fixed wait",
+        "branch": "Condition branch",
+        "event_wait": "Event wait",
+        "ab_split": "A/B split"
+      },
+      "state": {
+        "active": "Active",
+        "waiting": "Waiting",
+        "claimed": "Processing",
+        "completed": "Completed",
+        "exited": "Exited",
+        "failed": "Failed"
+      },
+      "send": {
+        "sent": "Accepted",
+        "failed": "Failed",
+        "duplicate": "Deduplicated",
+        "skipped_quiet_hours": "Skipped: quiet hours",
+        "skipped_cap": "Skipped: frequency cap",
+        "skipped_unreachable": "Skipped: unreachable"
+      },
+      "errorTitle": "Couldn't load the report",
+      "errorBody": "Check your connection and try again.",
+      "backToEditor": "Back to editor",
+      "loading": "Loading journey results…",
+      "editorLink": "Journey editor",
+      "version": "Version",
+      "versionSelect": "Report version",
+      "notActivated": "Not activated",
+      "current": "current",
+      "refresh": "Refresh report",
+      "overviewLabel": "Execution summary",
+      "summary": {
+        "executions": "Journey runs",
+        "executionsNote": "Runs including re-entries",
+        "waiting": "Currently waiting",
+        "waitingNote": "Fixed, event, and send-policy waits",
+        "completed": "Completed",
+        "completedNote": "Runs that reached the exit",
+        "sends": "Sends accepted",
+        "sendsNote": "Accepted by the sending service · not actual delivery"
+      },
+      "unpublished": "Results appear after the first activation.",
+      "legacyVersion": "This version predates path instrumentation. Step and path stats aren't available; only existing run and send records are shown.",
+      "workspaceLabel": "Results per path",
+      "canvasTitle": "Paths customers took",
+      "canvasHint": "Select a step to see details",
+      "exploreTitle": "Explore the flow",
+      "exploreHint": "Select a step on the canvas to see condition pass counts, event-wait outcomes, and A/B assignments.",
+      "noNodeMetrics": "No step stats for this version.",
+      "abPath": "{users} unique customers · actual split {percent}%",
+      "decidedPath": "{percent}% of decided paths",
+      "abFootnote": "The configured split is a target. With few customers the actual split may differ, and re-entries keep their assignment.",
+      "states": {
+        "title": "Run states",
+        "subtitle": "Per run instance",
+        "empty": "No customers have entered yet."
+      },
+      "sends": {
+        "title": "Send outcomes",
+        "viewJourney": "View journey",
+        "empty": "No send records yet.",
+        "footnote": "Sends are per device; some skip records are per customer. Don't read them as customer counts or actual delivery/open counts."
+      },
+      "delivery": {
+        "title": "Delivery & engagement",
+        "subtitle": "SDK events · provider callbacks",
+        "error": "Couldn't load delivery stats.",
+        "loading": "Loading delivery stats…",
+        "delivered": "Delivered",
+        "deliveredNote": "Reached device or inbox",
+        "opened": "Opened",
+        "openedNote": "vs. delivered",
+        "clicked": "Clicked",
+        "clickedNote": "Email links",
+        "bounced": "Bounced",
+        "bouncedNote": "Unsubscribed or bad address",
+        "footnote": "Push is reported by the SDK; email by provider webhooks (e.g. Resend). A push counts as delivered if device receipt (Android), NSE receipt (iOS), or a tap was reported. Providers without a webhook stay at 0 delivered/opened."
+      },
+      "runCount": "{count, plural, one {# run} other {# runs}}",
+      "sentCount": "{count, number} sent",
+      "insightsTitle": "Journey insights",
+      "stepDetails": "Step details"
+    }
+  },
+  "segmentBuilder": {
+    "addDevice": "Device version",
+    "loading": "Loading…",
+    "backToSegments": "← Segments",
+    "newTitle": "New segment",
+    "editTitle": "Edit segment",
+    "notFound": "Segment not found.",
+    "name": "Segment name",
+    "groupJoin": "Combine groups:",
+    "group": "Condition group {n}",
+    "removeGroup": "Remove group",
+    "addAttribute": "+ Attribute",
+    "addEvent": "+ Behavior",
+    "addChannel": "+ Push reachable",
+    "addGroup": "+ Add condition group",
+    "preview": {
+      "title": "Estimated audience",
+      "error": "Condition error — check your inputs",
+      "approx": "about {count, number} users",
+      "note": "The estimate may differ from the actual count by about 2%.",
+      "sample": "Sample",
+      "prompt": "Enter a condition to estimate the audience size."
+    },
+    "saving": "Saving…",
+    "save": "Save",
+    "create": "Create segment",
+    "saveFailed": "Save failed — check for a duplicate name or condition errors",
+    "condition": {
+      "attributeKey": "Attribute key",
+      "value": "Value",
+      "eventName": "Event name",
+      "recent": "in the last",
+      "days": "days",
+      "pushReachable": "Push reachable (opt-in + permission + valid token)",
+      "device": "Device condition (S4)"
+    },
+    "summary": {
+      "attribute": "attribute",
+      "event": "event",
+      "pushReachable": "Push reachable",
+      "days": "{n} days"
+    },
+    "ops": {
+      "app_version": "App version",
+      "os_version": "OS version",
+      "eq": "Equals",
+      "neq": "Does not equal",
+      "gt": "Greater than",
+      "gte": "At least",
+      "lt": "Less than",
+      "lte": "At most",
+      "in": "Is one of",
+      "exists": "Has a value",
+      "not_exists": "Has no value",
+      "contains": "Contains",
+      "in_last_days": "Within the last N days",
+      "not_in_last_days": "Outside the last N days",
+      "performed": "Occurred",
+      "not_performed": "Did not occur",
+      "count_gte": "Count at least",
+      "count_lte": "Count at most"
+    }
+  },
+  "messageLogs": {
+    "title": "Message logs",
+    "eyebrow": "Message operations",
+    "subtitle": "See what happened after send. Trace results and understand what stopped a message, all in one place.",
+    "testPush": "Send a test push",
+    "recentHour": "Last hour",
+    "appWide": "App-wide · independent of filters below",
+    "total": "Processing records",
+    "failed": "Failed records",
+    "failureRate": "Failure rate",
+    "acceptanceNote": "Provider acceptance is not device delivery. Check journey reports for delivery and opens. Processing records may include retries for the same message.",
+    "results": "Send records",
+    "statusFilter": "Message status filter",
+    "status": {
+      "all": "All",
+      "sent": "Provider accepted",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "skipped_quiet_hours": "Quiet hours",
+      "skipped_cap": "Frequency cap",
+      "skipped_unreachable": "Unreachable",
+      "skipped_stale": "Expired"
+    },
+    "autoRefresh": "Refresh every 15s",
+    "refresh": "Refresh",
+    "refreshing": "Checking…",
+    "journey": "Journey",
+    "allJourneys": "All journeys, including test sends",
+    "search": "Search loaded records",
+    "searchPlaceholder": "Message or customer ID, or failure reason",
+    "journeyError": "Journey names could not be loaded. Message records are still available.",
+    "retry": "Try again",
+    "testRun": "Test run",
+    "clearRun": "Clear run filter",
+    "invalidFilter": "Check the filter URL",
+    "invalidFilterBody": "The journey or test run ID is invalid. Reset the filters to continue.",
+    "reset": "Reset filters",
+    "loginTitle": "Sign in to continue",
+    "loginBody": "Sign in again to view message records.",
+    "login": "Sign in",
+    "forbiddenTitle": "You do not have access to logs",
+    "forbiddenBody": "Ask an administrator for analytics read permission.",
+    "errorTitle": "Could not load message records",
+    "errorBody": "Check the server connection and try again. Contact your administrator if the problem continues.",
+    "loading": "Checking your message records",
+    "loadingBody": "Loading the latest processing results for your app.",
+    "noApp": "No app connected",
+    "noAppBody": "Complete app setup first.",
+    "noMatch": "No matching records",
+    "noMatchBody": "Choose another status or journey, or clear your search.",
+    "emptyTitle": "Waiting for your first message record",
+    "emptyBody": "Send a test message to see its result here. Records may take a little time to appear after a request is queued.",
+    "runWaiting": "There are no records matching these filters for this run yet. Refresh after processing completes. Queue acceptance does not confirm a provider send or device delivery.",
+    "showing": "Latest {limit} at most · showing {shown} of {count} loaded records",
+    "updated": "Last checked {time}",
+    "col": {
+      "message": "Message · channel",
+      "status": "Result",
+      "journey": "Journey · source",
+      "time": "Processed · UTC"
+    },
+    "nextTitle": "Turn send results into a better journey",
+    "nextBody": "Connect a message you have tested to the next action your customers need.",
+    "nextAction": "Build a journey",
+    "testMessage": "Test message",
+    "message": "Message",
+    "noJourney": "Outside a journey",
+    "detailTitle": "What to check",
+    "guidance": {
+      "sent": "The provider accepted this message. Confirm notification display, delivery and opens on the device and in journey reports.",
+      "skipped_quiet_hours": "App quiet hours prevented this send. Check the restricted hours and handling policy in settings.",
+      "skipped_cap": "The customer reached the frequency cap. Review recent sends and the app frequency policy.",
+      "skipped_unreachable": "This customer could not be reached on this channel. Check device tokens, notification permission, consent and channel configuration.",
+      "skipped_stale": "The message expired. Check journey waits and processing delays.",
+      "inspect": "Review the failure details and customer device status below. Also check provider credentials and channel configuration."
+    },
+    "inspectUser": "Customer and devices",
+    "inspectJourney": "Journey report",
+    "inspectSettings": "App settings",
+    "messageId": "Message ID",
+    "userId": "Customer ID",
+    "deviceId": "Device ID",
+    "reference": "Send source",
+    "failureClass": "Failure class",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy failed"
+  },
+  "welcome": {
+    "step": "FINAL STEP · ACCOUNT SECURITY",
+    "title": "You’re signed in. Add OTP protection?",
+    "body": "Protect your account with a one-time code from an authenticator app. This is optional, and you can enable it later in App settings.",
+    "skip": "Skip for now and open dashboard",
+    "dashboard": "Open main dashboard",
+    "loading": "Checking your account…",
+    "error": "Could not verify your account. Please try again.",
+    "retry": "Try again",
+    "next": "Continue connecting your app from the dashboard, or explore first."
+  },
+  "inApp": {
+    "dashboard": "Dashboard",
+    "title": "In-app event studio",
+    "subtitle": "Upload your web files, preview them here, and test the same version in your app.",
+    "upload": "Upload web source",
+    "preview": "Page preview",
+    "deviceTest": "Device test",
+    "testOnly": "Test only · Never shown to your audience",
+    "loadError": "Could not load data. Check sign-in and server configuration.",
+    "login": "Sign in",
+    "disabled": "Configure asset storage and a separate content host to enable the studio.",
+    "name": "Event name",
+    "unsaved": "Unsaved changes",
+    "saved": "Saved",
+    "new": "New event",
+    "example": "Start with example",
+    "exampleName": "Autumn event",
+    "working": "Working…",
+    "save": "Save & validate",
+    "source": "Web source",
+    "files": "files",
+    "code": "Source code",
+    "binary": "Image or font file. Upload the same name to replace it.",
+    "emptyTitle": "Create your first event",
+    "emptyBody": "Upload HTML or ZIP, or start with an example. __PRODUCT_NAME__ stores your web assets.",
+    "addFiles": "Add or replace files",
+    "sourceHelp": "ZIP up to 10 MiB · index.html required · HTML/CSS/classic JS, images and fonts. Server code and external CDNs are unsupported.",
+    "saveFirst": "Save and validate to see your changes.",
+    "previewEmpty": "Your saved event will appear here.",
+    "previewHelp": "Browser preview. Verify actual navigation and presentation on a device too.",
+    "previewFrame": "In-app event preview",
+    "rerunPreview": "Run preview again",
+    "settings": "Display & actions",
+    "display": "Display format",
+    "displayTypes": {
+      "modal": "Center popup",
+      "fullscreen": "Fullscreen",
+      "bottom": "Bottom popup",
+      "transparent": "Transparent popup"
+    },
+    "backdrop": "Backdrop opacity",
+    "actions": "Button actions (JSON)",
+    "actionsHelp": "HTML calls registered action IDs. Preview clicks appear in the execution log.",
+    "versions": "Saved versions",
+    "chooseVersion": "Select a version",
+    "discard": "Discard unsaved changes and open this version?",
+    "deviceHelp": "Keep the app with the in-app test SDK open. Push permission is not required.",
+    "connect": "Connect device",
+    "pairHelp": "Enter this code in the app test connection screen. Check that both screens show the same confirmation number.",
+    "expires": "Pairing code expires",
+    "copyToken": "Copy pairing code",
+    "copied": "Pairing code copied.",
+    "confirmDevice": "Confirm matching device",
+    "disconnect": "Disconnect",
+    "device": "Test device",
+    "chooseDevice": "Select a connected device",
+    "runDevice": "Run on my device",
+    "realActions": "Allowed navigation and copy actions execute on the real device. Tests are excluded from production delivery and metrics.",
+    "previewLogs": "Preview execution log",
+    "noLogs": "Click a button in the preview to inspect its action.",
+    "history": "Device test history",
+    "failuresOnly": "Failed or interrupted only",
+    "noRuns": "No tests yet.",
+    "cancel": "Cancel",
+    "retry": "Test again",
+    "runEvents": "Run details",
+    "untitled": "New event",
+    "sizeError": "File exceeds the size limit.",
+    "states": {
+      "queued": "Waiting for device",
+      "preparing": "Preparing",
+      "presented": "Presented",
+      "completed": "Ended",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "manifestHelp": "Edit nudgeon.json through Display & actions. Saving writes those settings into this file.",
+    "campaigns": "Manage campaigns",
+    "launchExample": "Full-screen startup ad example"
+  },
+  "inAppCampaigns": {
+    "title": "In-app campaigns",
+    "subtitle": "Publish a tested screen and show it at the right moment inside your app.",
+    "studio": "Web source studio",
+    "review": "Device review",
+    "conditions": "Display rules",
+    "publish": "Publish saved version",
+    "publicOnly": "All users · public content",
+    "disabled": "Live campaigns are not enabled on this server yet.",
+    "loadError": "Could not load data. Check your login and app configuration.",
+    "operationFailed": "Operation failed: {reason}",
+    "campaigns": "Campaigns",
+    "new": "New campaign",
+    "empty": "Create your first campaign from a saved web source.",
+    "frequencyNote": "Installation limits survive republishing. One attempt per campaign per session, at least 30 seconds between campaigns. Daily limits use the campaign time zone.",
+    "edit": "Campaign settings",
+    "create": "Create a campaign",
+    "name": "Campaign name",
+    "revision": "Saved source revision",
+    "selectRevision": "Choose a revision",
+    "reviewed": "Approved platforms for this revision",
+    "none": "None",
+    "trigger": "When should it appear?",
+    "foreground": "App activation / return",
+    "launch": "After app launch",
+    "launchHint": "With iOS/Android SDK 0.2.4 and the startup host integration, a full-screen ad follows the launch screen and auto-dismisses after four seconds by default (3–5 seconds). One attempt per new process; no ad or slow preparation proceeds to main.",
+    "screen": "On a specific screen",
+    "event": "On a specific event",
+    "triggerName": "Exact screen or event name",
+    "start": "Starts (local time)",
+    "end": "Ends (local time)",
+    "cooldown": "Minimum interval (seconds)",
+    "daily": "Maximum daily attempts per installation",
+    "total": "Maximum lifetime attempts per installation",
+    "priority": "Priority (higher first)",
+    "save": "Save draft",
+    "saved": "Campaign saved.",
+    "savedVersion": "Saved v{version}",
+    "publishNote": "Save changed settings before publishing. Pause a published campaign before editing.",
+    "pause": "Pause campaign",
+    "pausedNotice": "Campaign paused. New displays are blocked.",
+    "publishedNotice": "Published. Eligible installations can display it during the configured period.",
+    "draft": "Draft",
+    "published": "Published",
+    "paused": "Paused",
+    "reviewHelp": "Check the same source revision on each target OS. Approval requires a completed device test with an impression and native close.",
+    "testRun": "Completed device test",
+    "selectRun": "Choose a test",
+    "layoutCheck": "Layout, text and images are correct.",
+    "closeCheck": "The native close button returned to the app.",
+    "actionsCheck": "All registered actions and destinations were checked.",
+    "approve": "Approve review",
+    "reject": "Reject review",
+    "reviewSaved": "Device review approved for this revision.",
+    "reviewRejected": "Review rejected. Pause already published campaigns separately.",
+    "results": "Display results",
+    "selectCampaign": "Select a campaign to see live results.",
+    "impression": "Impressions",
+    "action": "Actions",
+    "dismiss": "Dismissals",
+    "metricsNote": "Distinct executions reported by devices. Test runs are excluded.",
+    "failures": "Recent failures",
+    "noFailures": "No failures recorded.",
+    "timeZone": "Time zone for daily limits and hiding",
+    "timeZoneHelp": "Daily limits and hide-today reset at midnight in {zone}. Start/end inputs use your browser time zone. Non-UTC campaigns require a time-zone-capable SDK.",
+    "interruptions": "Normal interruptions · legacy context changes",
+    "interruptionsHelp": "Screen changes, consent withdrawal, and campaign stops are separate from errors. Legacy context changes have no detailed cause.",
+    "noInterruptions": "No interruptions.",
+    "reasons": {
+      "background": "App entered background",
+      "context_changed": "Display context changed",
+      "screen_changed": "Screen changed",
+      "session_ended": "Session changed",
+      "disabled": "In-app disabled",
+      "host_destroyed": "Host destroyed",
+      "host_blocked": "Host unavailable",
+      "campaign_paused": "Campaign paused",
+      "campaign_updated": "Publication changed",
+      "campaign_expired": "Campaign ended",
+      "delivery_inactive": "Delivery inactive",
+      "display_timeout": "Display time limit reached",
+      "launch_timeout": "Launch ad preparation timed out",
+      "legacy_context_changed": "Legacy SDK: context changed (cause unavailable)"
+    },
+    "audience": "Who will see it?",
+    "audienceAll": "All users · new + existing",
+    "audienceAllHelp": "Every installation on the selected platforms in this app is eligible. No account login, customer profile, segment membership or test-device pairing is required. New installations after publication are included.",
+    "audienceConditions": "The app needs SDK integration and permission to display campaigns. Publication dates, frequency, suppression and host readiness determine actual display. Frequency is counted per installation, not per user account.",
+    "lookupTitle": "Find by run ID",
+    "lookupPlaceholder": "Paste the run ID copied from the app",
+    "lookupFind": "Find",
+    "lookupInvalid": "Paste the full run ID, not a pairing code or SDK key.",
+    "lookupMissing": "Not found among this app’s latest 50 runs. Check the app and run ID. For older runs, perform a new review.",
+    "lookupIncomplete": "This run is incomplete or interrupted. Check server receipt and native Close, and perform a new review if needed.",
+    "lookupFound": "Run found. Match the revision and OS shown in the app, then complete the review checks below.",
+    "lookupScope": "Searches this app’s latest 50 runs. Selecting a run never approves or publishes it automatically.",
+    "lookupRun": "Run ID",
+    "lookupRevision": "Revision",
+    "lookupCreated": "Run created"
+  },
+  "eventCatalog": {
+    "title": "Standard events",
+    "intro": "Start with common events, from sign-up to purchase. Send these names from your app or server to use them in journeys and segments.",
+    "choose": "Choose a standard event",
+    "name": "Event name",
+    "propertyHelp": "These properties are recommended examples. Add properties that fit your service.",
+    "number": "number",
+    "string": "string",
+    "example": "Event and properties example",
+    "copy": "Copy example",
+    "copied": "Copied.",
+    "copyFailed": "Could not copy. Select the example and copy it manually.",
+    "integrationHelp": "Pass the event name and properties to the SDK track method. For HTTP, add insert_id (UUID), external_id or anon_id, and client_ts, then send the object in the /v1/track batch. No events occur until your integration sends them.",
+    "customHelp": "Existing custom events still work. Names are case-sensitive and must match exactly; purchase and purchase_completed are separate events.",
+    "events": {
+      "sign_up": {
+        "label": "Sign up",
+        "description": "When a new account is successfully created"
+      },
+      "login": {
+    "sso": "Sign in with your organization",
+        "label": "Log in",
+        "description": "When the user successfully authenticates"
+      },
+      "purchase_completed": {
+        "label": "Purchase",
+        "description": "When the order and payment are confirmed"
+      },
+      "product_viewed": {
+        "label": "View product",
+        "description": "When the user views a product detail screen"
+      },
+      "add_to_cart": {
+        "label": "Add to cart",
+        "description": "When a product is added to the cart"
+      },
+      "checkout_started": {
+        "label": "Start checkout",
+        "description": "When the user starts the checkout process"
+      }
+    },
+    "properties": {
+      "method": "Sign-up or authentication method (email, google, apple, etc.)",
+      "order_id": "Order identifier in your service",
+      "total_amount": "Order or cart total in major currency units (won, dollars, etc.)",
+      "currency": "ISO 4217 currency code (KRW, USD, etc.)",
+      "item_count": "Total item quantity in the order or cart",
+      "product_id": "Product identifier in your service",
+      "price": "Unit price, using the same currency units as total_amount",
+      "quantity": "Quantity added to the cart in this action",
+      "cart_id": "Cart identifier in your service"
+    }
+  },
+  "attributeCatalog": {
+    "title": "Standard user attributes",
+    "intro": "Common profile fields for names, contact details, and demographics. Values are saved only when your integration sets them; viewing this catalog does not collect profile data.",
+    "choose": "Choose a standard attribute",
+    "name": "Attribute key",
+    "string": "String",
+    "datetime": "Date and time",
+    "example": "Attributes fragment for an identify request",
+    "copy": "Copy JSON",
+    "copied": "Copied.",
+    "copyFailed": "Copy failed. Select and copy the example manually.",
+    "integrationHelp": "Initialize the SDK, call identify, then setUserAttributes. null removes a value. Manage messaging consent through subscription APIs.",
+    "customHelp": "Custom keys remain supported. Formats are conventions; existing names and values are not automatically normalized. Birthdays are stored as date strings and do not create recurring birthday conditions.",
+    "attributes": {
+      "first_name": {
+        "label": "First name",
+        "description": "The first name supplied by the user.",
+        "format": "The first name supplied by the user."
+      },
+      "last_name": {
+        "label": "Last name",
+        "description": "The last name supplied by the user.",
+        "format": "The last name supplied by the user."
+      },
+      "email": {
+        "label": "Email",
+        "description": "Email address as a string.",
+        "format": "Email address as a string."
+      },
+      "phone": {
+        "label": "Phone",
+        "description": "E.164 format with country code is recommended: +821012345678.",
+        "format": "E.164 format with country code is recommended: +821012345678."
+      },
+      "dob": {
+        "label": "Date of birth",
+        "description": "Date string in YYYY-MM-DD format, such as 1995-03-15.",
+        "format": "Date string in YYYY-MM-DD format, such as 1995-03-15."
+      },
+      "gender": {
+        "label": "Gender",
+        "description": "Recommended codes: M, F, O (other), N (not applicable), P (prefer not to say), U (unknown).",
+        "format": "Recommended codes: M, F, O (other), N (not applicable), P (prefer not to say), U (unknown)."
+      },
+      "home_city": {
+        "label": "Home city",
+        "description": "City name, such as Seoul.",
+        "format": "City name, such as Seoul."
+      },
+      "country": {
+        "label": "Country",
+        "description": "ISO 3166-1 alpha-2 country code recommended, such as KR.",
+        "format": "ISO 3166-1 alpha-2 country code recommended, such as KR."
+      },
+      "language": {
+        "label": "Language",
+        "description": "ISO 639-1 language code recommended, such as ko.",
+        "format": "ISO 639-1 language code recommended, such as ko."
+      },
+      "timezone": {
+        "label": "Time zone",
+        "description": "IANA time zone, such as Asia/Seoul. Map Braze time_zone to __PRODUCT_NAME__ timezone.",
+        "format": "IANA time zone, such as Asia/Seoul. Map Braze time_zone to __PRODUCT_NAME__ timezone."
+      },
+      "created_at": {
+        "label": "Signup date",
+        "description": "Signup date in your service as an RFC 3339 string with a time zone, such as 2026-09-22T00:00:00Z.",
+        "format": "Signup date in your service as an RFC 3339 string with a time zone, such as 2026-09-22T00:00:00Z."
+      }
+    }
+  },
+  "shell": {
+    "logoutError": "Could not sign out. Try again.",
+    "dashboard": "Dashboard",
+    "navigation": "Console navigation",
+    "notFound": "Page not found",
+    "sessionError": "Could not check your session."
+  },
+  "apiKeys": {
+    "title": "API keys",
+    "serverHint": "To replace a server key, issue a new key, update your backend, then revoke the previous key.",
+    "create": "Issue server key",
+    "loading": "Loading keys…",
+    "listError": "Could not load API keys.",
+    "retry": "Retry",
+    "status": {
+      "active": "Active",
+      "rotating": "Rotating",
+      "revoked": "Revoked"
+    },
+    "rotate": "Rotate SDK key",
+    "revoke": "Revoke",
+    "confirmRotate": "Issue a new SDK key? The current key will remain valid for 30 days.",
+    "confirmRevoke": "Revoke {prefix}… immediately? Requests using this key will be rejected.",
+    "once": "Store the new key securely. It is only shown once.",
+    "done": "I saved the key",
+    "error": "Could not confirm the operation. Check the key list before retrying."
+  }
+}

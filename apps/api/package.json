@@ -1,0 +1,51 @@
+{
+  "name": "@nudgeon/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NudgeOn 관리 API + Ingestion API (NestJS)",
+  "license": "Apache-2.0",
+  "type": "commonjs",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "node --watch -r ts-node/register src/main.ts",
+    "start": "node dist/main.js",
+    "test": "vitest run",
+    "lint": "echo 'no lint yet'"
+  },
+  "dependencies": {
+    "@clickhouse/client": "^1.10.0",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "@nudgeon/journey-model": "workspace:*",
+    "@nudgeon/libqueue": "workspace:*",
+    "@nudgeon/queue-schemas": "workspace:*",
+    "@nudgeon/segment-dsl": "workspace:*",
+    "@prometheus-io/client": "0.16.1",
+    "argon2": "^0.41.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.2.1",
+    "fflate": "0.8.2",
+    "ioredis": "^5.4.0",
+    "openid-client": "^6.9.1",
+    "parse5": "7.3.0",
+    "pg": "^8.13.0",
+    "pg-connection-string": "2.14.0",
+    "postcss": "8.5.6",
+    "postcss-value-parser": "4.2.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.8",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

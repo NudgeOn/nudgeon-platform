@@ -1,0 +1,527 @@
+#!/bin/sh
+set -eu
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+COMPOSE_FILE="$ROOT_DIR/deploy/compose.safe.yaml"
+STATE_DIR=${NUDGEON_STATE_DIR:-"$ROOT_DIR/.nudgeon"}
+case "$STATE_DIR" in
+  /*) ;;
+  *) STATE_DIR="$ROOT_DIR/$STATE_DIR" ;;
+esac
+SECRETS_DIR="$STATE_DIR/secrets"
+ENV_FILE="$STATE_DIR/compose.env"
+PORT_EXPLICIT=0
+BIND_EXPLICIT=0
+VERSION_EXPLICIT=0
+[ "${NUDGEON_PORT+x}" = x ] && PORT_EXPLICIT=1
+[ "${NUDGEON_BIND_ADDRESS+x}" = x ] && BIND_EXPLICIT=1
+[ "${NUDGEON_VERSION+x}" = x ] && VERSION_EXPLICIT=1
+DEFAULT_PORT=${NUDGEON_PORT:-8080}
+DEFAULT_BIND=${NUDGEON_BIND_ADDRESS:-127.0.0.1}
+DEFAULT_VERSION=${NUDGEON_VERSION:-development}
+USE_DEFAULTS=0
+
+umask 077
+
+fail() {
+  printf 'NudgeOn: %s\n' "$*" >&2
+  exit 1
+}
+
+note() {
+  printf '%s\n' "$*"
+}
+
+require_command() {
+  command -v "$1" >/dev/null 2>&1 || fail "'$1' 명령이 필요합니다."
+}
+
+random_hex() {
+  openssl rand -hex "$1"
+}
+
+secret_state_ready() {
+  [ -d "$STATE_DIR" ] && [ -d "$SECRETS_DIR" ] || return 1
+  for file in \
+    "$STATE_DIR/installation_id" \
+    "$SECRETS_DIR/postgres_password" \
+    "$SECRETS_DIR/clickhouse_password" \
+    "$SECRETS_DIR/redis_password" \
+    "$SECRETS_DIR/nudgeon_master_key" \
+    "$SECRETS_DIR/setup_token" \
+    "$SECRETS_DIR/database_url" \
+    "$SECRETS_DIR/clickhouse_url" \
+    "$SECRETS_DIR/redis_url" \
+    "$SECRETS_DIR/redis.conf"
+  do
+    [ -s "$file" ] || return 1
+  done
+}
+
+state_volumes_exist() {
+  for volume in nudgeon-safe_pg-data nudgeon-safe_ch-data nudgeon-safe_redis-data; do
+    if docker volume inspect "$volume" >/dev/null 2>&1; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+write_value() {
+  target=$1
+  mode=$2
+  value=$3
+  printf '%s\n' "$value" >"$target"
+  chmod "$mode" "$target"
+}
+
+create_state() {
+  require_command openssl
+  if secret_state_ready; then
+    if [ "$USE_DEFAULTS" -eq 1 ] && [ -f "$STATE_DIR/database_setup_pending" ]; then
+      fail "웹 위자드에서 비밀번호 설정을 진행 중입니다. './nudgeon up'으로 이어서 진행하세요."
+    fi
+    return
+  fi
+  if [ -e "$STATE_DIR" ]; then
+    fail "상태 디렉터리가 불완전합니다: $STATE_DIR (자동으로 새 시크릿을 만들지 않습니다)."
+  fi
+  if state_volumes_exist; then
+    fail "기존 nudgeon-safe 데이터 볼륨이 있지만 설치 시크릿이 없습니다. 새 시크릿 생성 대신 복구가 필요합니다."
+  fi
+
+  parent=$(dirname -- "$STATE_DIR")
+  mkdir -p "$parent"
+  lock="$STATE_DIR.lock"
+  mkdir "$lock" 2>/dev/null || fail "다른 NudgeOn 초기화가 진행 중이거나 lock이 남아 있습니다: $lock"
+  temp="$STATE_DIR.init.$$"
+  cleanup() {
+    rm -rf -- "$temp"
+    rmdir "$lock" 2>/dev/null || true
+  }
+  trap cleanup EXIT HUP INT TERM
+
+  mkdir -p "$temp/secrets"
+  chmod 700 "$temp" "$temp/secrets"
+  postgres_password=$(random_hex 24)
+  clickhouse_password=$(random_hex 24)
+  redis_password=$(random_hex 24)
+
+  # File-backed Compose secrets need to be readable by non-root container users.
+  # The parent directories remain 0700, so other host users cannot traverse them.
+  write_value "$temp/secrets/postgres_password" 644 "$postgres_password"
+  write_value "$temp/secrets/clickhouse_password" 644 "$clickhouse_password"
+  write_value "$temp/secrets/redis_password" 644 "$redis_password"
+  write_value "$temp/secrets/nudgeon_master_key" 644 "$(openssl rand -base64 32 | tr -d '\n')"
+  write_value "$temp/secrets/database_url" 644 "postgres://nudgeon:${postgres_password}@postgres:5432/nudgeon"
+  write_value "$temp/secrets/clickhouse_url" 644 "http://nudgeon:${clickhouse_password}@clickhouse:8123/nudgeon"
+  write_value "$temp/secrets/redis_url" 644 "redis://:${redis_password}@redis:6379"
+  # 다른 file secret과 같이 644 — API 컨테이너(USER node)가 읽어 해시만 DB에 올린다. 디렉터리가 700이라 호스트의 다른 사용자는 못 읽는다.
+  write_value "$temp/secrets/setup_token" 644 "$(random_hex 32)"
+  write_value "$temp/installation_id" 600 "$(random_hex 16)"
+  {
+    printf 'appendonly yes\n'
+    printf 'appendfsync everysec\n'
+    printf 'requirepass %s\n' "$redis_password"
+  } >"$temp/secrets/redis.conf"
+  chmod 644 "$temp/secrets/redis.conf"
+
+  if [ "$USE_DEFAULTS" -eq 0 ]; then : >"$temp/database_setup_pending"; fi
+  mv "$temp" "$STATE_DIR"
+  rmdir "$lock"
+  trap - EXIT HUP INT TERM
+}
+
+write_compose_env() {
+  installation_id=$(sed -n '1p' "$STATE_DIR/installation_id")
+  stored_graph=
+  stored_release=
+  stored_subnet=
+  if [ -s "$ENV_FILE" ]; then
+    stored_release=$(sed -n 's/^NUDGEON_RELEASE_IMAGE_VERSION=//p' "$ENV_FILE" | tail -1)
+    stored_graph=$(sed -n 's/^JOURNEY_GRAPH_V2_ENABLED=//p' "$ENV_FILE" | tail -1)
+    stored_subnet=$(sed -n 's/^NUDGEON_NETWORK_SUBNET=//p' "$ENV_FILE" | tail -1)
+  fi
+  release_version=${NUDGEON_RELEASE_IMAGE_VERSION-$stored_release}
+  if [ ! -f "$ENV_FILE" ] && [ -z "${NUDGEON_RELEASE_IMAGE_VERSION+x}" ]; then
+    release_version=$(git -C "$ROOT_DIR" describe --tags --exact-match --match 'v[0-9]*' HEAD 2>/dev/null | sed 's/^v//' || true)
+  fi
+  if [ -n "$release_version" ]; then
+    case "$release_version" in *[!A-Za-z0-9.-]*) fail "Invalid release image version" ;; esac
+    printf '%s\n' "$release_version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$' || fail "Invalid release image version"
+    DEFAULT_VERSION=$release_version
+  fi
+  graph=${JOURNEY_GRAPH_V2_ENABLED:-${stored_graph:-true}}
+  subnet=${NUDGEON_NETWORK_SUBNET-$stored_subnet}
+  case "$graph" in true|false) ;; *) fail "JOURNEY_GRAPH_V2_ENABLED는 true 또는 false여야 합니다." ;; esac
+  case "$subnet" in *[!0-9./]*) fail "NUDGEON_NETWORK_SUBNET에 IPv4 CIDR을 지정해 주세요." ;; esac
+  temp="$ENV_FILE.tmp.$$"
+  {
+    printf 'NUDGEON_RELEASE_IMAGE_VERSION=%s\n' "$release_version"
+    printf 'NUDGEON_STATE_DIR=%s\n' "$STATE_DIR"
+    printf 'NUDGEON_INSTALLATION_ID=%s\n' "$installation_id"
+    printf 'NUDGEON_VERSION=%s\n' "$DEFAULT_VERSION"
+    printf 'NUDGEON_BIND_ADDRESS=%s\n' "$DEFAULT_BIND"
+    printf 'NUDGEON_PORT=%s\n' "$DEFAULT_PORT"
+    printf 'NUDGEON_PUBLIC_ORIGIN=http://localhost:%s\n' "$DEFAULT_PORT"
+    if [ -f "$STATE_DIR/database_setup_pending" ]; then
+      printf 'NUDGEON_DATABASE_SETUP_REQUIRED=true\n'
+    else
+      printf 'NUDGEON_DATABASE_SETUP_REQUIRED=false\n'
+    fi
+    if [ -f "$STATE_DIR/in-app.env" ]; then cat "$STATE_DIR/in-app.env"; fi
+    printf 'JOURNEY_GRAPH_V2_ENABLED=%s\n' "$graph"
+    printf 'NUDGEON_NETWORK_SUBNET=%s\n' "$subnet"
+  } >"$temp"
+  chmod 600 "$temp"
+  mv "$temp" "$ENV_FILE"
+}
+
+load_persisted_runtime() {
+  [ -s "$ENV_FILE" ] || return 0
+  persisted_port=$(sed -n 's/^NUDGEON_PORT=//p' "$ENV_FILE" | tail -n 1)
+  persisted_bind=$(sed -n 's/^NUDGEON_BIND_ADDRESS=//p' "$ENV_FILE" | tail -n 1)
+  persisted_version=$(sed -n 's/^NUDGEON_VERSION=//p' "$ENV_FILE" | tail -n 1)
+  if [ "$PORT_EXPLICIT" -eq 0 ] && [ -n "$persisted_port" ]; then
+    DEFAULT_PORT=$persisted_port
+  fi
+  if [ "$BIND_EXPLICIT" -eq 0 ] && [ -n "$persisted_bind" ]; then
+    DEFAULT_BIND=$persisted_bind
+  fi
+  if [ "$VERSION_EXPLICIT" -eq 0 ] && [ -n "$persisted_version" ]; then
+    DEFAULT_VERSION=$persisted_version
+  fi
+}
+
+require_state() {
+  secret_state_ready || fail "설치 상태가 없습니다. 먼저 './nudgeon up'을 실행해 주세요."
+  [ -s "$ENV_FILE" ] || fail "Compose 상태 파일이 없습니다. './nudgeon up'으로 안전하게 복구해 주세요."
+  persisted_port=$(sed -n 's/^NUDGEON_PORT=//p' "$ENV_FILE" | tail -n 1)
+  persisted_bind=$(sed -n 's/^NUDGEON_BIND_ADDRESS=//p' "$ENV_FILE" | tail -n 1)
+  [ -n "$persisted_port" ] || fail "저장된 NUDGEON_PORT가 없습니다."
+  [ -n "$persisted_bind" ] || fail "저장된 NUDGEON_BIND_ADDRESS가 없습니다."
+  DEFAULT_PORT=$persisted_port
+  DEFAULT_BIND=$persisted_bind
+}
+
+compose() {
+  if [ -s "$ENV_FILE" ] && grep -q '^NUDGEON_RELEASE_IMAGE_VERSION=.' "$ENV_FILE"; then
+    set -- -f "$ROOT_DIR/deploy/compose.release.yaml" "$@"
+  fi
+  if [ -f "$STATE_DIR/in-app.env" ] && grep -q '^IN_APP_ENABLED=true$' "$STATE_DIR/in-app.env"; then
+    set -- -f "$ROOT_DIR/deploy/compose.in-app.yaml" "$@"
+  fi
+  if grep -q '^NUDGEON_NETWORK_SUBNET=.' "$ENV_FILE"; then
+    set -- -f "$ROOT_DIR/deploy/compose.subnet.yaml" "$@"
+  fi
+  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" "$@"
+}
+
+preflight_docker() {
+  require_command docker
+  docker compose version >/dev/null 2>&1 || fail "Docker Compose v2가 필요합니다."
+  docker info >/dev/null 2>&1 || fail "Docker 엔진에 연결할 수 없습니다. Docker Desktop 또는 daemon을 시작해 주세요."
+}
+
+gateway_uses_requested_port() {
+  published=$(compose port gateway 8080 2>/dev/null || true)
+  [ "$published" = "127.0.0.1:$DEFAULT_PORT" ] || [ "$published" = "0.0.0.0:$DEFAULT_PORT" ]
+}
+
+preflight_runtime() {
+  case "$DEFAULT_PORT" in
+    ''|*[!0-9]*) fail "NUDGEON_PORT는 숫자여야 합니다." ;;
+  esac
+  [ "$DEFAULT_PORT" -ge 1 ] && [ "$DEFAULT_PORT" -le 65535 ] || fail "NUDGEON_PORT는 1~65535 범위여야 합니다."
+  [ "$DEFAULT_BIND" = "127.0.0.1" ] || fail "Safe boot는 현재 127.0.0.1 bind만 허용합니다. 원격 공개는 TLS gateway 이후 지원합니다."
+  if ! gateway_uses_requested_port && command -v lsof >/dev/null 2>&1; then
+    if lsof -nP -iTCP:"$DEFAULT_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+      fail "포트 ${DEFAULT_PORT}가 이미 사용 중입니다. NUDGEON_PORT로 다른 포트를 지정해 주세요."
+    fi
+  fi
+}
+
+setup_url() {
+  printf 'http://localhost:%s/setup\n' "$DEFAULT_PORT"
+}
+
+# 설치 코드가 붙은 URL — 이 TTY에만 보여준다. 코드는 fragment(#)라 요청 URL·access log·Referer에 남지 않고,
+# 브라우저가 읽자마자 history에서 지운 뒤 claim API로 교환한다 (Slice B S1).
+setup_url_with_token() {
+  token=$(cat "$SECRETS_DIR/setup_token" 2>/dev/null || true)
+  [ -n "$token" ] || fail "setup 토큰이 없습니다. './nudgeon setup-token rotate'로 새로 만드세요."
+  printf 'http://localhost:%s/setup#token=%s\n' "$DEFAULT_PORT" "$token"
+}
+
+# 설치 코드 분실·유출 시: 새 코드를 만들고 API를 다시 띄운다. 이전 코드와 진행 중이던 claim lease는 즉시 폐기된다.
+setup_token_rotate() {
+  require_state
+  preflight_docker
+  write_value "$SECRETS_DIR/setup_token" 644 "$(random_hex 32)"
+  if [ ! -f "$STATE_DIR/database_setup_pending" ]; then
+    compose restart api >/dev/null  # API는 기동 시에만 토큰 파일을 읽어 해시를 등록한다
+  fi
+  note "setup 토큰을 교체했습니다. 이전 코드와 claim lease는 폐기됩니다."
+  note "새 설치 URL: $(setup_url_with_token)"
+}
+
+wait_for_gateway() {
+  require_command curl
+  attempts=0
+  while [ "$attempts" -lt 60 ]; do
+    if curl -fsS "http://localhost:$DEFAULT_PORT/setup-readyz" >/dev/null 2>&1; then
+      return 0
+    fi
+    attempts=$((attempts + 1))
+    sleep 2
+  done
+  return 1
+}
+
+file_mode() {
+  if stat -f '%Lp' "$1" >/dev/null 2>&1; then
+    stat -f '%Lp' "$1"
+  else
+    stat -c '%a' "$1"
+  fi
+}
+
+expect_mode() {
+  file=$1
+  expected=$2
+  actual=$(file_mode "$file")
+  if [ "$actual" != "$expected" ]; then
+    printf 'FAIL  %s mode=%s (expected %s)\n' "$file" "$actual" "$expected"
+    return 1
+  fi
+}
+
+assert_private_ports() {
+  rendered="$STATE_DIR/compose.rendered.$$"
+  compose config >"$rendered"
+  chmod 600 "$rendered"
+  if awk '
+    /^  [a-zA-Z0-9_-]+:$/ { service=$1; sub(/:$/, "", service) }
+    /^    ports:$/ && service ~ /^(postgres|clickhouse|redis|api|worker|console|setup-status)$/ { found=1 }
+    END { exit found ? 0 : 1 }
+  ' "$rendered"; then
+    rm -f "$rendered"
+    fail "safe stack의 내부 서비스에 host port가 선언되어 있습니다."
+  fi
+  rm -f "$rendered"
+}
+
+doctor_checks() {
+  bad=0
+  expect_mode "$STATE_DIR" 700 || bad=1
+  expect_mode "$SECRETS_DIR" 700 || bad=1
+  for file in \
+    "$SECRETS_DIR/postgres_password" \
+    "$SECRETS_DIR/clickhouse_password" \
+    "$SECRETS_DIR/redis_password" \
+    "$SECRETS_DIR/nudgeon_master_key" \
+    "$SECRETS_DIR/database_url" \
+    "$SECRETS_DIR/clickhouse_url" \
+    "$SECRETS_DIR/redis_url" \
+    "$SECRETS_DIR/redis.conf"
+  do
+    expect_mode "$file" 644 || bad=1
+  done
+  expect_mode "$SECRETS_DIR/setup_token" 644 || bad=1
+  expect_mode "$STATE_DIR/installation_id" 600 || bad=1
+  expect_mode "$ENV_FILE" 600 || bad=1
+  [ "$bad" -eq 0 ] || fail "상태 디렉터리 또는 시크릿 파일 권한을 수정한 뒤 다시 실행해 주세요."
+
+  compose config -q
+  assert_private_ports
+  note "PASS  Docker engine"
+  note "PASS  Compose config"
+  note "PASS  Host state directory is private; service secret files are container-readable"
+  note "PASS  Gateway is the only service with a published port"
+}
+
+# 마스터키 fingerprint — 원문 없이 "같은 키인지"를 대조한다 (setup 화면·status API가 같은 값을 보여준다).
+master_key_fingerprint() {
+  [ -s "$SECRETS_DIR/nudgeon_master_key" ] || return 1
+  printf '%s' "$(cat "$SECRETS_DIR/nudgeon_master_key")" | openssl dgst -sha256 -binary | openssl base64 -A | cut -c1-16
+}
+
+# 복구 번들 — .nudgeon 전체(설치 ID·시크릿·마스터키·setup 토큰)를 암호문으로 내보낸다. 이 파일과 암호가
+# 있어야 DB 백업의 크리덴셜을 풀 수 있다(scripts/backup.sh는 마스터키를 포함하지 않는다). 백업이 끝나면
+# 마커를 남겨 doctor가 "복구 키 백업 미확인"을 내리지 않는다.
+secrets_backup() {
+  require_state
+  require_command openssl
+  out=${1:-"nudgeon-recovery-$(date +%Y%m%d-%H%M%S).tar.enc"}
+  [ -n "${NUDGEON_RECOVERY_PASSPHRASE:-}" ] || fail "NUDGEON_RECOVERY_PASSPHRASE 환경변수로 번들 암호를 주세요 (12자 이상 권장)."
+  tar -C "$STATE_DIR" -cf - installation_id secrets | \
+    openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:NUDGEON_RECOVERY_PASSPHRASE -out "$out"
+  chmod 600 "$out"
+  date -u +%Y-%m-%dT%H:%M:%SZ >"$STATE_DIR/recovery_backup_confirmed_at"
+  chmod 600 "$STATE_DIR/recovery_backup_confirmed_at"
+  note "복구 번들: $out (마스터키 fingerprint $(master_key_fingerprint))"
+  note "이 파일과 암호를 DB 백업과 다른 곳에 보관하세요. 복원: NUDGEON_RECOVERY_PASSPHRASE=… ./nudgeon secrets restore $out"
+}
+
+# 빈 호스트에서 시크릿을 되살린다 — 기존 .nudgeon이 있으면 덮어쓰지 않는다.
+secrets_restore() {
+  require_command openssl
+  in=${1:?복구 번들 경로}
+  [ -n "${NUDGEON_RECOVERY_PASSPHRASE:-}" ] || fail "NUDGEON_RECOVERY_PASSPHRASE 환경변수로 번들 암호를 주세요."
+  [ ! -d "$SECRETS_DIR" ] || fail "$SECRETS_DIR 가 이미 있습니다. 덮어쓰지 않습니다 — 먼저 옮기거나 지우세요."
+  mkdir -p "$STATE_DIR"; chmod 700 "$STATE_DIR"
+  plain="$STATE_DIR/.restore.$$.tar"
+  if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:NUDGEON_RECOVERY_PASSPHRASE -in "$in" -out "$plain" 2>/dev/null; then
+    rm -f "$plain"; fail "복구 번들을 풀지 못했습니다 — 암호가 틀리거나 파일이 손상됐습니다."
+  fi
+  tar -C "$STATE_DIR" -xf "$plain"; rm -f "$plain"
+  chmod 700 "$SECRETS_DIR"
+  note "시크릿을 복원했습니다 (마스터키 fingerprint $(master_key_fingerprint)). './nudgeon up'으로 기동한 뒤 scripts/restore.sh로 DB를 넣으세요."
+}
+
+doctor() {
+  require_state
+  preflight_docker
+  preflight_runtime
+  doctor_checks
+  if [ -s "$STATE_DIR/recovery_backup_confirmed_at" ]; then
+    note "PASS  Recovery bundle exported at $(cat "$STATE_DIR/recovery_backup_confirmed_at") (master key $(master_key_fingerprint))"
+  else
+    note "CRIT  Recovery bundle never exported — run: NUDGEON_RECOVERY_PASSPHRASE=… ./nudgeon secrets backup"
+  fi
+}
+
+status() {
+  require_state
+  preflight_docker
+  compose ps
+  if command -v curl >/dev/null 2>&1; then
+    response=$(curl -fsS "http://localhost:$DEFAULT_PORT/setup-status/v1/state" 2>/dev/null || true)
+    if [ -n "$response" ]; then
+      if command -v jq >/dev/null 2>&1; then
+        printf '%s\n' "$response" | jq .
+      else
+        printf '%s\n' "$response"
+      fi
+    fi
+  fi
+}
+
+configure_database() {
+  [ -f "$STATE_DIR/database_setup_pending" ] || return 0
+  note "웹 위자드에서 PostgreSQL 비밀번호를 확인하고 저장해 주세요. 이 터미널은 열린 채로 두세요."
+  while ! selected_password=$(compose exec -T setup-status node /app/database-setup.mjs read 2>/dev/null); do
+    sleep 2
+  done
+  if state_volumes_exist; then
+    fail "기존 데이터 볼륨이 있어 비밀번호를 변경하지 않습니다. 설치 상태를 확인해 주세요."
+  fi
+  # Encode every UTF-8 byte: special characters must never become URL syntax.
+  encoded_password=$(printf '%s' "$selected_password" | LC_ALL=C od -An -v -tx1 | tr -d ' \n' | sed 's/../%&/g')
+  write_value "$SECRETS_DIR/postgres_password" 644 "$selected_password"
+  write_value "$SECRETS_DIR/database_url" 644 "postgres://nudgeon:${encoded_password}@postgres:5432/nudgeon"
+  in_app_temp="$STATE_DIR/in-app.env.tmp.$$"
+  compose exec -T setup-status node /app/database-setup.mjs read-in-app >"$in_app_temp" || fail "인앱 설정을 저장하지 못했습니다."
+  chmod 600 "$in_app_temp"
+  mv "$in_app_temp" "$STATE_DIR/in-app.env"
+  unset selected_password encoded_password value
+  rm "$STATE_DIR/database_setup_pending"
+  write_compose_env
+}
+
+up() {
+  for arg in "$@"; do
+    case "$arg" in --defaults) USE_DEFAULTS=1 ;; *) fail "알 수 없는 up 옵션: $arg" ;; esac
+  done
+  preflight_docker
+  create_state
+  up_lock="$STATE_DIR.up.lock"
+  mkdir "$up_lock" 2>/dev/null || fail "다른 설치 명령이 진행 중이거나 lock이 남아 있습니다: $up_lock"
+  trap 'rmdir "$up_lock" 2>/dev/null || true' EXIT
+  trap 'exit 130' HUP INT TERM
+  load_persisted_runtime
+  write_compose_env
+  preflight_runtime
+  doctor_checks
+  project=${COMPOSE_PROJECT_NAME:-nudgeon-safe}
+  if ! docker network inspect "${project}_default" >/dev/null 2>&1; then
+    set --
+    if [ -n "$subnet" ]; then set -- --subnet "$subnet"; fi
+    probe=$(docker network create "$@" "${project}-preflight-$$") ||
+      fail "Docker 네트워크를 할당하지 못했습니다. 사용 가능한 대역을 NUDGEON_NETWORK_SUBNET으로 지정해 주세요."
+    docker network rm "$probe" >/dev/null || fail "사전 점검 네트워크를 정리하지 못했습니다: $probe"
+  fi
+  note "NudgeOn setup shell을 먼저 시작합니다..."
+  build_flag=--build
+  if [ -n "$release_version" ]; then
+    compose pull api worker migrator console setup-status
+    build_flag=--no-build
+  fi
+  compose up -d "$build_flag" setup-status gateway
+  wait_for_gateway || fail "setup shell이 제한 시간 안에 준비되지 않았습니다."
+  note "NudgeOn setup 화면: $(setup_url_with_token)"
+  configure_database
+  note "나머지 서비스를 시작합니다. setup 화면에서 진행 상태를 확인할 수 있습니다."
+  if ! compose up -d "$build_flag"; then
+    compose ps
+    fail "일부 서비스가 시작되지 않았습니다. 이미 열린 setup 화면 또는 './nudgeon status'에서 확인해 주세요."
+  fi
+  note "상태 확인: ./nudgeon status"
+  note "설치 진행(첫 Owner 만들기): $(setup_url_with_token)"
+  note "위 URL의 설치 코드는 이 터미널에만 표시됩니다. 다시 보려면 './nudgeon setup-url --token'."
+}
+
+down() {
+  require_state
+  preflight_docker
+  compose down
+}
+
+logs() {
+  require_state
+  preflight_docker
+  compose logs --tail=200 "$@"
+}
+
+usage() {
+  cat <<'EOF'
+Usage: ./nudgeon <command>
+
+Commands:
+  up          Open the install wizard, choose a DB password, and start services
+              --defaults: generate the DB password without the browser step
+  status      Show containers and redacted setup status
+  setup-url   Print the local setup shell URL (--token: include the one-time install code)
+  setup-token rotate
+              Replace the install code; revokes the old code and any in-progress claim
+  secrets backup [file]
+              Export an encrypted recovery bundle of .nudgeon (master key, secrets, install id)
+              — needs NUDGEON_RECOVERY_PASSPHRASE
+  secrets restore <file>
+              Restore .nudgeon from a bundle on an empty host — needs NUDGEON_RECOVERY_PASSPHRASE
+  doctor      Validate Docker, Compose, port, and secret permissions
+  logs [svc]  Show recent container logs
+  down        Stop containers without deleting data or secrets
+
+Environment:
+  NUDGEON_PORT=8080
+  NUDGEON_BIND_ADDRESS=127.0.0.1
+  NUDGEON_STATE_DIR=/path/to/root-only/state
+  NUDGEON_VERSION=development
+EOF
+}
+
+command=${1:-help}
+if [ "$#" -gt 0 ]; then shift; fi
+case "$command" in
+  up) up "$@" ;;
+  status) status "$@" ;;
+  setup-url) require_state; if [ "${1:-}" = "--token" ]; then setup_url_with_token; else setup_url; fi ;;
+  setup-token) case "${1:-}" in rotate) setup_token_rotate ;; *) usage; exit 2 ;; esac ;;
+  secrets) sub=${1:-}; shift 2>/dev/null || true; case "$sub" in backup) secrets_backup "$@" ;; restore) secrets_restore "$@" ;; *) usage; exit 2 ;; esac ;;
+  doctor) doctor ;;
+  logs) logs "$@" ;;
+  down) down ;;
+  help|-h|--help) usage ;;
+  *) usage >&2; fail "알 수 없는 명령: $command" ;;
+esac

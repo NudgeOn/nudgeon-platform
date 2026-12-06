@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>__PRODUCT_NAME__ 설정</title>
+    <link rel="stylesheet" href="/setup.css" />
+    <script type="module" src="/setup.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="brand" aria-label="__PRODUCT_NAME__">
+        <span class="mark" aria-hidden="true">O</span>
+        <span>NUDGEON</span>
+      </header>
+
+      <section class="hero" aria-labelledby="setup-title">
+        <p class="eyebrow">셀프호스팅 설치</p>
+        <h1 id="setup-title">__PRODUCT_NAME__를 시작하고 있습니다</h1>
+        <p class="promise">Open Source의 소유권과 투명성은 그대로. 시작은 한 명령으로.</p>
+        <p id="summary" class="summary">필수 서비스를 확인하는 중입니다. 이 화면은 자동으로 갱신됩니다.</p>
+        <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+        <p id="progress-label" class="progress-label" aria-live="polite">상태 확인 중</p>
+      </section>
+
+      <ol class="setup-steps" aria-label="설치 순서"><li>DB 비밀번호</li><li>관리자 계정 만들기</li><li>로그인</li><li>OTP · 선택</li><li>메인 대시보드</li></ol>
+
+      <section id="database-setup" class="wizard database-setup" aria-labelledby="database-title" hidden>
+        <p class="eyebrow">STEP 0 · DATABASE</p>
+        <h2 id="database-title">PostgreSQL 비밀번호 설정</h2>
+        <p>추천 비밀번호를 그대로 쓰거나 직접 입력하세요. 저장하면 필요한 서비스를 자동으로 설치합니다. 콘솔 로그인 비밀번호는 다음 단계에서 따로 설정해요.</p>
+        <form id="database-form" autocomplete="off">
+          <label for="database-password">데이터베이스 비밀번호 · 12~128자</label>
+          <input id="database-password" name="database_password" type="password" minlength="12" maxlength="128" required autocomplete="new-password" spellcheck="false" aria-describedby="database-password-note" />
+          <div class="database-actions">
+            <button id="generate-database-password" type="button" class="secondary">추천 비밀번호 생성</button>
+            <button id="show-database-password" type="button" class="secondary" aria-pressed="false">비밀번호 보기</button>
+            <button id="download-database-password" type="button" class="secondary" disabled>비밀번호 파일 다운로드</button>
+          </div>
+          <p id="database-password-note" class="next-note">다운로드 파일에는 비밀번호가 포함됩니다. 비밀번호 관리자나 안전한 곳에 보관하세요. 설치 후에는 이 화면에서 다시 확인할 수 없어요.</p>
+          <fieldset class="in-app-setup">
+            <legend>인앱 이벤트 팝업 · 선택</legend>
+            <label class="check-row"><input id="in-app-enabled" type="checkbox" /> HTML 이벤트 업로드와 앱 테스트 사용</label>
+            <div id="in-app-options" hidden>
+              <label for="content-origin">콘텐츠 주소</label>
+              <input id="content-origin" type="url" value="http://127.0.0.1:8082" placeholder="https://content.example.com" />
+              <label for="content-port">서버 연결 포트</label>
+              <input id="content-port" type="number" min="1024" max="65535" value="8082" />
+              <p class="next-note">로컬 설치는 기본값으로 테스트할 수 있어요. 외부 접속은 콘솔과 다른 HTTPS 호스트를 준비하고 이 서버의 127.0.0.1:연결 포트로 연결하세요.</p>
+              <label class="check-row"><input id="in-app-campaigns" type="checkbox" /> 검수한 캠페인을 앱에 게시하는 기능도 사용</label>
+              <p class="next-note">업로드 파일은 __PRODUCT_NAME__ 데이터 볼륨에 저장됩니다. DB와 인앱 파일 볼륨을 함께 백업하세요. 캠페인은 콘솔에서 검수·게시해야 노출됩니다.</p>
+            </div>
+          </fieldset>
+          <label id="database-token-label" for="database-token">설치 코드<input id="database-token" type="password" autocomplete="off" spellcheck="false" placeholder="터미널에 표시된 설치 코드" /></label>
+          <button id="save-database-password" type="submit" class="primary" disabled>이 비밀번호로 설치 시작</button>
+          <span id="database-result" role="status" aria-live="polite"></span>
+        </form>
+      </section>
+
+      <section aria-labelledby="services-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">시스템 점검</p>
+            <h2 id="services-title">서비스 준비 상태</h2>
+          </div>
+          <button id="retry" type="button" class="secondary">다시 확인</button>
+        </div>
+        <ul id="components" class="components" aria-live="polite" aria-busy="true"></ul>
+      </section>
+
+      <section id="troubleshooting" class="troubleshooting" aria-labelledby="troubleshooting-title" hidden>
+        <div class="troubleshooting-heading">
+          <div>
+            <p class="eyebrow">EASY TROUBLESHOOTING</p>
+            <h2 id="troubleshooting-title">쉽게 해결해 볼게요</h2>
+          </div>
+          <span class="safe-badge">안전한 안내</span>
+        </div>
+        <p id="help-summary" class="help-summary"></p>
+        <ol id="help-actions" class="help-actions"></ol>
+
+        <div class="ai-assist">
+          <div>
+            <strong>AI에게 도움받기</strong>
+            <p>현재 상태를 쉬운 질문으로 만들어 드려요. 비밀번호와 API 키는 넣지 않으며 자동으로 전송하지 않습니다.</p>
+          </div>
+          <div class="ai-actions">
+            <button id="copy-ai-prompt" class="primary" type="button">AI에게 물어볼 내용 복사</button>
+            <span id="ai-copy-result" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <details class="ai-preview">
+          <summary>AI에 붙여넣을 내용 미리보기</summary>
+          <pre id="ai-prompt-preview" tabindex="0"></pre>
+        </details>
+      </section>
+
+      <section id="next-step" class="next-step" hidden>
+        <div>
+          <p class="eyebrow">서버 준비 상태</p>
+          <h2>__PRODUCT_NAME__ 서버가 준비됐어요</h2>
+          <p id="next-copy">서버 실행까지 확인했어요. 이제 설치 소유권을 확인하고 첫 Owner를 만듭니다.</p>
+          <p class="next-note" id="install-state-note"></p>
+        </div>
+      </section>
+
+      <!-- S1. Claim installation — 설치 코드는 URL fragment로만 오고, 읽는 즉시 history에서 지운다. -->
+      <section id="claim" class="wizard" hidden>
+        <p class="eyebrow">STEP 1 · CLAIM</p>
+        <h2>설치 소유권 확인</h2>
+        <p>이 서버를 띄운 사람만 첫 Owner를 만들 수 있도록, <code>./nudgeon up</code>이 터미널에 보여준 설치 코드가 필요합니다.
+          링크로 들어왔다면 자동으로 확인합니다. 코드를 잃었다면 <code>./nudgeon setup-url --token</code> 또는 <code>./nudgeon setup-token rotate</code>.</p>
+        <form id="claim-form" autocomplete="off">
+          <label for="claim-token">설치 코드</label>
+          <input id="claim-token" name="token" type="password" inputmode="text" minlength="32" required autocomplete="off" spellcheck="false" />
+          <button type="submit" class="primary">코드 확인</button>
+          <span id="claim-result" role="status" aria-live="polite"></span>
+        </form>
+      </section>
+
+      <!-- S2. Create Owner and workspace — Bootstrap cookie(15분) 안에서 한 번만 성공한다. -->
+      <section id="owner" class="wizard" hidden>
+        <p class="eyebrow">STEP 2 · OWNER</p>
+        <h2>관리자 로그인 계정 만들기</h2>
+        <p>앞으로 __PRODUCT_NAME__에 로그인할 이메일과 비밀번호를 정하세요. 이 계정이 워크스페이스의 첫 관리자(Owner)가 됩니다. DB 비밀번호와는 별개예요.</p>
+        <p id="lease-note" class="next-note" aria-live="polite"></p>
+        <form id="owner-form" autocomplete="on">
+          <div class="grid">
+            <label>워크스페이스 이름<input name="workspace_name" required maxlength="100" placeholder="우리 회사" /></label>
+            <label>첫 앱 이름<input name="app_name" required maxlength="100" value="Default App" /></label>
+            <label>이름<input name="owner_name" required maxlength="100" autocomplete="name" /></label>
+            <label>로그인 이메일<input name="owner_email" type="email" required autocomplete="username" /></label>
+            <label>로그인 비밀번호 (8자 이상)<input name="owner_password" type="password" minlength="8" maxlength="128" required autocomplete="new-password" /></label>
+            <label>시간대<input name="timezone" required maxlength="64" /></label>
+          </div>
+          <button type="submit" class="primary">관리자 계정 만들고 시작하기</button>
+          <span id="owner-result" role="status" aria-live="polite"></span>
+        </form>
+      </section>
+
+      <!-- 완료: 키 원문은 여기서 한 번만 보인다. -->
+      <section id="secured" class="wizard" hidden>
+        <p class="eyebrow">SECURED</p>
+        <h2>설치가 완료됐어요</h2>
+        <p>Owner 계정과 워크스페이스·앱이 만들어졌고, 설치 코드는 폐기됐습니다. <span id="key-once" hidden>아래 키는 지금 한 번만 표시됩니다. 안전한 곳에 저장해 주세요.</span></p>
+        <dl id="secured-keys" class="keys"></dl>
+        <p class="next-note">크리덴셜은 이 서버의 마스터키로 암호화됩니다. DB 백업만으로는 풀 수 없으니 서버에서 <code>NUDGEON_RECOVERY_PASSPHRASE=… ./nudgeon secrets backup</code>으로 복구 번들을 내보내 <strong>DB 백업과 다른 곳</strong>에 보관하세요. 위 fingerprint가 번들의 것과 같아야 합니다. <code>./nudgeon doctor</code>가 백업 여부를 알려줍니다.</p>
+        <p class="next-note">다음은 로그인 → OTP 설정(선택) → 메인 대시보드입니다. 앱 연결은 대시보드에서 이어가거나 나중에 진행할 수 있어요.</p>
+        <a id="open-console" class="next-link" href="/login?setup=complete">만든 계정으로 로그인하기 →</a>
+      </section>
+
+      <footer>
+        <button id="copy-diagnostics" type="button" class="text-button">기술 정보만 복사</button>
+        <span id="copy-result" role="status"></span>
+      </footer>
+    </main>
+  </body>
+</html>

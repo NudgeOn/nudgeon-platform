@@ -1,0 +1,22 @@
+# Optional: Postgres settings closer to a production server than the image defaults
+# (shared_buffers 128 MB, wal_buffers 4 MB). Durability is unchanged (synchronous_commit stays on).
+# Add with an extra -f to measure the pipeline when the bundled dev Postgres is not the limit.
+services:
+  postgres:
+    command:
+      - postgres
+      - -c
+      - shared_buffers=1GB
+      - -c
+      - wal_buffers=64MB
+      - -c
+      - max_wal_size=8GB
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - wal_compression=on
+      - -c
+      - commit_delay=50
+      - -c
+      - max_connections=300
+    shm_size: 1500m

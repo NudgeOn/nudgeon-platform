@@ -1,0 +1,213 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  rules:
+    name: CLAUDE.md 절대 규칙 (기계 강제)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./scripts/lint-rules.sh
+
+  ts:
+    name: TypeScript (lint · typecheck · test · build)
+    runs-on: ubuntu-latest
+    env:
+      NUDGEON_TEST_PUSH_DATABASE_URL: postgres://nudgeon:nudgeon@localhost:5432/nudgeon_test
+      NUDGEON_IN_APP_TEST_DATABASE_URL: postgres://nudgeon:nudgeon@localhost:5432/nudgeon_test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nudgeon
+          POSTGRES_PASSWORD: nudgeon
+          POSTGRES_DB: nudgeon_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nudgeon"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Capacity resource preflight contract
+        run: node --test tests/ops/capacity-preflight/preflight.test.mjs
+      - name: Offline failed-request evidence contract
+        run: node --test tests/ops/loadgen-failures/export.test.mjs
+      - name: Redis TLS · authentication · reconnect
+        run: node tests/ops/redis-recovery/run.mjs
+      - name: Redis recovery evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redis-recovery-evidence
+          path: .nudgeon/nudgeon-redis-recovery-*/result.json
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - name: PostgreSQL TLS · idle disconnect recovery
+        run: node tests/ops/postgres-recovery/run.mjs
+      - name: PostgreSQL recovery evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postgres-recovery-evidence
+          path: .nudgeon/nudgeon-pg-recovery-*/result.json
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Public website validation and build
+        run: |
+          npm --prefix apps/marketing-site run check
+          npm --prefix apps/marketing-site run build
+
+  go:
+    name: Go (vet · test · build)
+    runs-on: ubuntu-latest
+    # 실 PG 테스트(cmd/migrate: 신규 DB·V1→V2·버전 기록·락 직렬화)는 이 서비스가 없으면
+    # 전부 skip 된다 — 그러면 마이그레이션은 로컬에서만 검증된 채 머지된다.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nudgeon
+          POSTGRES_PASSWORD: nudgeon
+          POSTGRES_DB: nudgeon_migrate_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nudgeon"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v5
+        with:
+          # go.work·go.mod의 go 지시자(1.25)와 일치시켜야 한다 (1.23이면 go.work 로드 실패)
+          go-version: "1.25"
+          cache-dependency-path: |
+            apps/worker/go.sum
+            packages/libqueue-go/go.sum
+      # go.work 멀티모듈 — 루트 ./...는 "directory prefix . does not contain modules"로 실패한다.
+      # 반드시 명시적 모듈 경로를 사용한다 (DEV-sub-08 §H).
+      - run: go vet ./apps/worker/... ./packages/libqueue-go/...
+      - run: go build ./apps/worker/... ./packages/libqueue-go/...
+      # 저니 런타임 통합 테스트(M-3 포함)는 자기 스키마를 만들어 쓰므로 마이그레이션 테스트와 DB를 분리한다.
+      # 이 변수가 없으면 apps/worker/internal/journey의 실 PG 테스트가 전부 skip된다(2026-09-10까지 그랬다).
+      - name: 저니 통합 테스트용 DB 생성
+        run: PGPASSWORD=nudgeon psql -h localhost -U nudgeon -d nudgeon_migrate_test -c 'CREATE DATABASE nudgeon_journey_test'
+      - run: go test ./apps/worker/... ./packages/libqueue-go/...
+        env:
+          NUDGEON_MIGRATE_TEST_DATABASE_URL: postgres://nudgeon:nudgeon@localhost:5432/nudgeon_migrate_test?sslmode=disable
+          NUDGEON_JOURNEY_TEST_DATABASE_URL: postgres://nudgeon:nudgeon@localhost:5432/nudgeon_journey_test?sslmode=disable
+      # 위 실행은 패키지당 ok 한 줄이라 skip과 pass를 구분할 수 없다. 실 PG 테스트가
+      # 진짜 돌았다는 증거를 로그에 남긴다 — 여기서 "SKIP"이 보이면 서비스 연결이 깨진 것이다.
+      - name: 실 PG 마이그레이션 테스트 실행 증거
+        run: go test -v -run 'TestPostgres' ./apps/worker/cmd/migrate/ 2>&1 | grep -E '^(--- |ok|FAIL)'
+        env:
+          NUDGEON_MIGRATE_TEST_DATABASE_URL: postgres://nudgeon:nudgeon@localhost:5432/nudgeon_migrate_test?sslmode=disable
+      - name: 실 PG 저니 런타임 테스트 실행 증거 (M-3 포함)
+        run: go test -count=1 -v -run 'TestLinearJourneyM3|TestRuntime' ./apps/worker/internal/journey/ 2>&1 | grep -E '^(--- |ok|FAIL)'
+        env:
+          NUDGEON_JOURNEY_TEST_DATABASE_URL: postgres://nudgeon:nudgeon@localhost:5432/nudgeon_journey_test?sslmode=disable
+
+  compose:
+    name: Compose · Safe Boot 검증
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          # 이 잡은 node 표준 라이브러리만 쓴다(의존성 설치 없음). setup-node v5는 기본값
+          # package-manager-cache: true 로 pnpm-lock.yaml을 감지해 pnpm 캐시를 시도하는데,
+          # 이 잡에는 pnpm/action-setup이 없어 "Unable to locate executable file: pnpm"로 실패한다.
+          package-manager-cache: false
+      # compose 파일은 app 프로파일의 ${NUDGEON_MASTER_KEY:?} 보간을 전체 파일에서 수행하므로
+      # 미설정 시 config 검증도 실패한다. 문법 검증용 placeholder 주입 (기동 아님).
+      - name: 기존 Compose config 검증
+        run: docker compose -f deploy/compose.yaml --profile full --profile app config -q
+        env:
+          NUDGEON_MASTER_KEY: ci-config-validation-placeholder
+      - name: Push simulator network isolation
+        env:
+          NUDGEON_MASTER_KEY: ci-config-validation-placeholder
+        run: |
+          set -o pipefail
+          docker compose -f deploy/compose.yaml -f tests/ops/push-provider-sim/compose.yaml \
+            --profile '*' config --format json | jq -e '
+              (.services.worker.command == ["--role=all"]) and
+              (.networks | keys == ["default"]) and .networks.default.internal == true and
+              all(.services[]; (.networks | keys == ["default"]) and
+                (.network_mode == null) and ((.ports // []) | length == 0))
+            '
+      - name: DLQ and operations alert rules
+        run: >-
+          docker run --rm --network none --entrypoint /bin/promtool
+          -v "$GITHUB_WORKSPACE/deploy/observability:/rules:ro"
+          prom/prometheus:v3.5.0 test rules /rules/alerts.test.yml /rules/ops-alerts.test.yml
+      - name: Safe Boot CLI · 상태 서버 검증
+        run: |
+          sh -n ./nudgeon
+          node --test deploy/setup-status/*.test.mjs
+      - name: Safe Boot CI 상태 생성
+        run: |
+          install -d -m 700 .nudgeon/secrets
+          printf '%s\n' 'ci-postgres-password' > .nudgeon/secrets/postgres_password
+          printf '%s\n' 'ci-clickhouse-password' > .nudgeon/secrets/clickhouse_password
+          printf '%s\n' 'ci-redis-password' > .nudgeon/secrets/redis_password
+          printf '%s\n' 'Y2ktb25kYS1tYXN0ZXIta2V5LXBsYWNlaG9sZGVyMDE=' > .nudgeon/secrets/nudgeon_master_key
+          printf '%s\n' 'postgres://nudgeon:ci-postgres-password@postgres:5432/nudgeon' > .nudgeon/secrets/database_url
+          printf '%s\n' 'http://nudgeon:ci-clickhouse-password@clickhouse:8123/nudgeon' > .nudgeon/secrets/clickhouse_url
+          printf '%s\n' 'redis://:ci-redis-password@redis:6379' > .nudgeon/secrets/redis_url
+          printf '%s\n' 'ci-setup-token' > .nudgeon/secrets/setup_token
+          printf '%s\n' 'appendonly yes' 'requirepass ci-redis-password' > .nudgeon/secrets/redis.conf
+          chmod 644 .nudgeon/secrets/postgres_password \
+            .nudgeon/secrets/clickhouse_password \
+            .nudgeon/secrets/redis_password \
+            .nudgeon/secrets/nudgeon_master_key \
+            .nudgeon/secrets/database_url \
+            .nudgeon/secrets/clickhouse_url \
+            .nudgeon/secrets/redis_url \
+            .nudgeon/secrets/redis.conf
+          chmod 600 .nudgeon/secrets/setup_token
+          printf '%s\n' 'ci-safe-boot' > .nudgeon/installation_id
+          {
+            printf 'NUDGEON_STATE_DIR=%s/.nudgeon\n' "$GITHUB_WORKSPACE"
+            printf '%s\n' \
+              'NUDGEON_INSTALLATION_ID=ci-safe-boot' \
+              'NUDGEON_VERSION=ci' \
+              'NUDGEON_BIND_ADDRESS=127.0.0.1' \
+              'NUDGEON_PORT=18080' \
+              'NUDGEON_PUBLIC_ORIGIN=http://localhost:18080'
+          } > .nudgeon/compose.env
+          chmod 600 .nudgeon/installation_id .nudgeon/compose.env
+      - name: Safe Boot Compose config · 노출 경계 검증
+        run: |
+          rendered="$(mktemp)"
+          docker compose \
+            -f deploy/compose.safe.yaml \
+            --env-file .nudgeon/compose.env \
+            config --format json > "$rendered"
+          jq -e '
+            [.services | to_entries[] | select((.value.ports // []) | length > 0) | .key] as $published
+            | ($published | length == 1)
+              and ($published[0] == "gateway")
+              and (.services.gateway.ports | length == 1)
+              and (.services.gateway.ports | all(.host_ip == "127.0.0.1"))
+              and ([.services | to_entries[] | select(.value.network_mode == "host")] | length == 0)
+          ' "$rendered"
+          ! grep -Fq 'seed.dev.sql' deploy/compose.safe.yaml
+          ! grep -Fq 'seed.dev.sql' "$rendered"

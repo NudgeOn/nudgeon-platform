@@ -1,0 +1,977 @@
+# NudgeOn API — OpenAPI 3.1 스펙 (단일 출처, ADR-5)
+# TODO(S3): 이 스펙에서 TS 클라이언트·콘솔 훅을 코드젠으로 생성하고
+#           src/의 수기 클라이언트를 대체한다. 스펙 드리프트 검사는 IT-6.
+openapi: 3.1.0
+info:
+  title: NudgeOn API
+  version: 0.1.0
+  description: 관리 API + Ingestion API
+servers:
+  - url: http://localhost:8080
+paths:
+  /v1/apps/{appId}/in-app/campaigns:
+    $ref: "./in-app-campaigns.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1campaigns"
+  /v1/apps/{appId}/in-app/campaigns/{id}:
+    $ref: "./in-app-campaigns.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1campaigns~1{id}"
+  /v1/apps/{appId}/in-app/campaigns/{id}/publish:
+    $ref: "./in-app-campaigns.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1campaigns~1{id}~1publish"
+  /v1/apps/{appId}/in-app/campaigns/{id}/pause:
+    $ref: "./in-app-campaigns.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1campaigns~1{id}~1pause"
+  /v1/apps/{appId}/in-app/reviews:
+    $ref: "./in-app-campaigns.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1reviews"
+  /v1/apps/{appId}/in-app/campaigns/{id}/report:
+    $ref: "./in-app-campaigns.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1campaigns~1{id}~1report"
+  /v1/in-app/live/installations:
+    $ref: "./in-app-campaigns.openapi.json#/paths/~1v1~1in-app~1live~1installations"
+  /v1/in-app/live/decisions:
+    $ref: "./in-app-campaigns.openapi.json#/paths/~1v1~1in-app~1live~1decisions"
+  /v1/in-app/live/deliveries/{id}/authorize:
+    $ref: "./in-app-campaigns.openapi.json#/paths/~1v1~1in-app~1live~1deliveries~1{id}~1authorize"
+  /v1/in-app/live/deliveries/{id}:
+    $ref: "./in-app-campaigns.openapi.json#/paths/~1v1~1in-app~1live~1deliveries~1{id}"
+  /v1/in-app/live/deliveries/{id}/events:
+    $ref: "./in-app-campaigns.openapi.json#/paths/~1v1~1in-app~1live~1deliveries~1{id}~1events"
+  /v1/in-app/live/revoke:
+    $ref: "./in-app-campaigns.openapi.json#/paths/~1v1~1in-app~1live~1revoke"
+  /v1/apps/{appId}/in-app/status:
+    $ref: './in-app.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1status'
+  /v1/apps/{appId}/in-app/revisions:
+    $ref: './in-app.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1revisions'
+  /v1/apps/{appId}/in-app/revisions/{id}:
+    $ref: './in-app.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1revisions~1{id}'
+  /v1/apps/{appId}/in-app/revisions/{id}/preview:
+    $ref: './in-app.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1revisions~1{id}~1preview'
+  /v1/apps/{appId}/in-app/devices:
+    $ref: './in-app.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1devices'
+  /v1/apps/{appId}/in-app/pairings:
+    $ref: './in-app.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1pairings'
+  /v1/apps/{appId}/in-app/devices/{id}/confirm:
+    $ref: './in-app.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1devices~1{id}~1confirm'
+  /v1/apps/{appId}/in-app/devices/{id}/revoke:
+    $ref: './in-app.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1devices~1{id}~1revoke'
+  /v1/apps/{appId}/in-app/runs:
+    $ref: './in-app.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1runs'
+  /v1/apps/{appId}/in-app/runs/{id}/events:
+    $ref: './in-app.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1runs~1{id}~1events'
+  /v1/apps/{appId}/in-app/runs/{id}/cancel:
+    $ref: './in-app.openapi.json#/paths/~1v1~1apps~1{appId}~1in-app~1runs~1{id}~1cancel'
+  /v1/in-app/test/pair:
+    $ref: './in-app.openapi.json#/paths/~1v1~1in-app~1test~1pair'
+  /v1/in-app/test/commands:
+    $ref: './in-app.openapi.json#/paths/~1v1~1in-app~1test~1commands'
+  /v1/in-app/test/runs/{id}/claim:
+    $ref: './in-app.openapi.json#/paths/~1v1~1in-app~1test~1runs~1{id}~1claim'
+  /v1/in-app/test/runs/{id}/events:
+    $ref: './in-app.openapi.json#/paths/~1v1~1in-app~1test~1runs~1{id}~1events'
+  /v1/in-app/test/end:
+    $ref: './in-app.openapi.json#/paths/~1v1~1in-app~1test~1end'
+  /healthz:
+    get:
+      operationId: healthz
+      responses:
+        "200":
+          description: liveness
+  /v1/auth/signup:
+    post:
+      operationId: signup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, name, tenant_name]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                name: { type: string }
+                tenant_name: { type: string }
+      responses:
+        "201":
+          description: 가입 완료 — 키 원문은 이 응답에서 1회만 노출
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tenant_id: { type: string, format: uuid }
+                  app_id: { type: string, format: uuid }
+                  sdk_key: { type: string }
+                  server_key: { type: string }
+        "409": { description: 이메일 중복 }
+  /v1/auth/login:
+    post:
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200": { description: 세션 쿠키 발급 }
+        "401": { description: 인증 실패 }
+  /v1/auth/logout:
+    post:
+      operationId: logout
+      responses:
+        "200": { description: 세션 폐기 }
+  /v1/auth/me:
+    get:
+      operationId: me
+      responses:
+        "200":
+          description: 현재 멤버
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  member_id: { type: string, format: uuid }
+                  tenant_id: { type: string, format: uuid }
+                  email: { type: string }
+                  name: { type: string }
+                  role: { type: string, enum: [owner, admin, editor, viewer] }
+        "401": { description: 미인증 }
+  /v1/messages/push:
+    post:
+      operationId: sendDirectPush
+      description: Queue one push per eligible device using a full-scope Server Key.
+      security: [{ apiKey: [] }]
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, pattern: "^[!-~]{1,128}$" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [external_id, title, body]
+              properties:
+                external_id: { type: string, minLength: 1, maxLength: 256 }
+                title: { type: string, minLength: 1, maxLength: 256 }
+                body: { type: string, minLength: 1, maxLength: 2048 }
+                deep_link: { type: string, format: uri, maxLength: 1024 }
+                data: { type: object, additionalProperties: { type: string, maxLength: 2048 } }
+                category: { type: string, enum: [transactional, marketing], default: transactional }
+      responses:
+        "202":
+          description: Accepted. Identical retries return the same request identifier.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message_id]
+                properties: { message_id: { type: string, format: uuid } }
+        "400": { description: Invalid request or no eligible device }
+        "401": { description: Invalid Server Key }
+        "403": { description: Insufficient scope }
+        "409": { description: Idempotency key was used for a different payload }
+        "429": { description: Rate limit reached }
+  /v1/messages/{messageId}:
+    get:
+      operationId: getDirectPushResult
+      description: Read recorded per-device outcomes using the identifier returned by sendDirectPush.
+      security: [{ apiKey: [] }]
+      parameters:
+        - { in: path, name: messageId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Accepted request. Deliveries appear as workers record results.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message_id, accepted_at, deliveries]
+                properties:
+                  message_id: { type: string, format: uuid }
+                  accepted_at: { type: string, format: date-time }
+                  deliveries:
+                    type: array
+                    items:
+                      type: object
+                      required: [message_id, device_id, status, failure_class, sent_at]
+                      properties:
+                        message_id: { type: string, format: uuid }
+                        device_id: { type: string, format: uuid }
+                        status: { type: string }
+                        failure_class: { type: string }
+                        sent_at: { type: string, description: UTC timestamp from the delivery log }
+        "404": { description: Unknown request for this app }
+
+  /v1/track:
+    post:
+      operationId: track
+      security:
+        - apiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [batch]
+              properties:
+                batch:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [insert_id, event, client_ts]
+                    properties:
+                      insert_id: { type: string, format: uuid }
+                      anon_id: { type: [string, "null"], format: uuid }
+                      external_id: { type: [string, "null"] }
+                      event:
+                        type: string
+                        maxLength: 128
+                        description: "기본 이벤트: sign_up, login, purchase_completed, product_viewed, add_to_cart, checkout_started. 권장 이름이며 커스텀 이벤트도 허용합니다. 이름은 대소문자를 구분합니다."
+                      properties: { type: object }
+                      client_ts: { type: string, format: date-time }
+                device:
+                  type: object
+                  required: [device_id, platform]
+                  properties:
+                    device_id: { type: string, format: uuid }
+                    platform: { type: string, enum: [ios, android] }
+                    app_version: { type: string }
+                    os_version: { type: string }
+                    model: { type: string }
+                    locale: { type: string }
+      responses:
+        "202":
+          description: PostgreSQL 이벤트 inbox 및 전달용 outbox 영속 저장 완료. 중복 insert_id는 최초 접수 시각·순서를 유지합니다.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accepted: { type: integer }
+                  request_id: { type: string, format: uuid }
+        "400": { description: 스키마 오류 }
+        "401": { description: 키 무효 }
+        "503": { description: 이벤트 영속 저장 실패. 같은 insert_id로 재시도할 수 있습니다. }
+  /v1/identify:
+    post:
+      operationId: identify
+      security:
+        - apiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [external_id]
+              properties:
+                external_id: { type: string, maxLength: 256 }
+                anon_id: { type: [string, "null"], format: uuid }
+                attributes: { type: object, description: "기본 키: first_name, last_name, email, phone, dob(YYYY-MM-DD), gender, home_city, country, language, timezone, created_at(RFC3339). 커스텀 키 지원. 키 128자·값 1KB 상한, null = unset. 수신 동의는 별도 구독 API." }
+                device: { $ref: "#/components/schemas/Device" }
+      responses:
+        "202": { description: 병합 큐 적재 }
+        "400": { description: 스키마 오류 }
+        "401": { description: 키 무효 }
+  /v1/users/attributes:
+    post:
+      operationId: updateAttributes
+      description: Server Key 전용
+      security:
+        - apiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [updates]
+              properties:
+                updates:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [external_id, attributes]
+                    properties:
+                      external_id: { type: string }
+                      attributes: { type: object }
+      responses:
+        "202": { description: 큐 적재 }
+        "401": { description: 키 무효 (SDK Key는 403 아님 401) }
+  /v1/devices/token:
+    post:
+      operationId: registerToken
+      description: SDK Key 전용
+      security:
+        - apiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device, push_token]
+              properties:
+                device: { $ref: "#/components/schemas/Device" }
+                push_token: { type: string }
+                registration_epoch: { type: integer, minimum: 1, maximum: 2147483646 }
+                os_permission: { type: string, enum: [granted, denied, undetermined] }
+                anon_id: { type: [string, "null"], format: uuid }
+                external_id: { type: [string, "null"] }
+      responses:
+        "202": { description: 큐 적재 }
+  /v1/devices/logout:
+    post:
+      operationId: detachDevice
+      security: [{ apiKey: [] }]
+      description: SDK Key. Include the previous identity and registration epoch when resetting the installation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_id]
+              properties:
+                device_id: { type: string, format: uuid }
+                anon_id: { type: string, format: uuid }
+                external_id: { type: string, minLength: 1, maxLength: 256 }
+                registration_epoch: { type: integer, minimum: 1, maximum: 2147483646 }
+      responses:
+        "202": { description: Detachment queued }
+  /v1/users/{externalId}:
+    delete:
+      operationId: deleteUser
+      description: Server Key 전용 — 30일 내 완전 삭제 보장 경로의 진입점
+      security:
+        - apiKey: []
+      parameters:
+        - name: externalId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "202": { description: 삭제 큐 적재 }
+  /v1/apps/{appId}/journeys:
+    parameters:
+      - { $ref: "#/components/parameters/AppId" }
+    get:
+      operationId: listJourneys
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200":
+          description: Journeys and worker rollout capabilities
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [journeys, capabilities]
+                properties:
+                  journeys: { type: array, items: { $ref: "#/components/schemas/JourneySummary" } }
+                  capabilities: { $ref: "#/components/schemas/JourneyCapabilities" }
+    post:
+      operationId: createJourney
+      security: [{ sessionCookie: [] }]
+      requestBody: { $ref: "#/components/requestBodies/JourneyUpsert" }
+      responses:
+        "201": { description: "Draft saved, returns id and revision (compare with validate response before activating)" }
+        "400": { description: Invalid wire schema }
+  /v1/apps/{appId}/journeys/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/AppId" }
+      - { $ref: "#/components/parameters/JourneyId" }
+    get:
+      operationId: getJourney
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200":
+          description: Draft and immutable experiment allocations
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/JourneySummary" }
+                  - type: object
+                    required: [draft_definition, revision, published_ab_nodes, capabilities]
+                    properties:
+                      draft_definition: { $ref: "#/components/schemas/JourneyDefinition" }
+                      revision: { type: string, pattern: "^[a-f0-9]{64}$" }
+                      published_ab_nodes:
+                        type: object
+                        additionalProperties:
+                          type: object
+                          properties:
+                            variants: { type: array, items: { $ref: "#/components/schemas/ABVariant" } }
+                      capabilities: { $ref: "#/components/schemas/JourneyCapabilities" }
+        "404": { description: Journey not accessible }
+    patch:
+      operationId: updateJourney
+      security: [{ sessionCookie: [] }]
+      requestBody: { $ref: "#/components/requestBodies/JourneyUpsert" }
+      responses:
+        "200": { description: "Draft or paused journey saved, returns ok and revision" }
+        "400": { description: Invalid wire schema }
+        "404": { description: Journey is not editable }
+    delete:
+      operationId: archiveJourney
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200": { description: Archived and active executions exited atomically }
+  /v1/apps/{appId}/journeys/preview:
+    parameters:
+      - { $ref: "#/components/parameters/AppId" }
+    post:
+      operationId: previewJourneyDraft
+      description: Validate unsaved changes without updating the draft.
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, definition]
+              properties:
+                id: { type: string, format: uuid }
+                name: { type: string }
+                definition: { $ref: "#/components/schemas/JourneyDefinition" }
+      responses:
+        "201":
+          $ref: "#/paths/~1v1~1apps~1{appId}~1journeys~1{id}~1validate/post/responses/201"
+  /v1/apps/{appId}/journeys/{id}/validate:
+    parameters:
+      - { $ref: "#/components/parameters/AppId" }
+      - { $ref: "#/components/parameters/JourneyId" }
+    post:
+      operationId: validateJourney
+      security: [{ sessionCookie: [] }]
+      responses:
+        "201":
+          description: Graph, conditions, published experiments and rollout validation
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [issues, estimated_count, revision]
+                properties:
+                  revision: { type: string, pattern: "^[a-f0-9]{64}$" }
+                  estimated_count: { type: [integer, "null"] }
+                  issues: { type: array, items: { $ref: "#/components/schemas/JourneyValidationIssue" } }
+  /v1/apps/{appId}/journeys/{id}/activate:
+    parameters:
+      - { $ref: "#/components/parameters/AppId" }
+      - { $ref: "#/components/parameters/JourneyId" }
+    post:
+      operationId: activateJourney
+      description: Locks the journey, revalidates the draft and publishes an immutable version. v2 requires the revision returned by validate. JOURNEY_GRAPH_V2_ENABLED must be true after all workers are upgraded.
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                revision: { type: string, pattern: "^[a-f0-9]{64}$" }
+      responses:
+        "201": { description: Returns version, entry and optional audience_ref; blast admission is durable via outbox }
+        "400": { description: Invalid graph or rollout not enabled }
+        "409": { description: Stale validation revision or journey not draft/paused }
+  /v1/apps/{appId}/journeys/{id}/pause:
+    parameters:
+      - { $ref: "#/components/parameters/AppId" }
+      - { $ref: "#/components/parameters/JourneyId" }
+    post:
+      operationId: pauseJourney
+      security: [{ sessionCookie: [] }]
+      responses:
+        "201": { description: Paused; wall-clock wait deadlines continue }
+  /v1/apps/{appId}/journeys/{id}/report:
+    parameters:
+      - { $ref: "#/components/parameters/AppId" }
+      - { $ref: "#/components/parameters/JourneyId" }
+    get:
+      operationId: journeyReport
+      description: Select version for consistent graph/node/send counts. Omitting version retains legacy all-version state and send totals. Counts are execution instances, not unique customers, except paths.unique_users.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - name: version
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Immutable definition and version-isolated node/path counts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JourneyReport" }
+        "404": { description: Version not found }
+  /v1/apps/{appId}/message-log:
+    parameters:
+      - { $ref: "#/components/parameters/AppId" }
+    get:
+      operationId: messageLogList
+      description: Latest message-log rows, newest first. Requires analytics:read. sent means provider acceptance, not device delivery. recent_hour is an app-wide row count independent of list filters.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - name: status
+          in: query
+          description: Exact status, or skipped to include all skipped_* reasons.
+          schema: { type: string, maxLength: 64 }
+        - name: journey_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: test_run_id
+          in: query
+          description: Match campaign_ref to test:<test_run_id> from a test-push response.
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+      responses:
+        "200":
+          description: Message rows and app-wide recent-hour statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [messages, recent_hour]
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      type: object
+                      required: [message_id, idempotency_key, journey_id, journey_version, node_index, campaign_ref, user_id, device_id, channel, status, failure_class, failure_detail, sent_at]
+                      properties:
+                        message_id: { type: string, format: uuid }
+                        idempotency_key: { type: string }
+                        journey_id: { type: string, format: uuid }
+                        journey_version: { type: integer }
+                        node_index: { type: integer }
+                        campaign_ref: { type: string }
+                        user_id: { type: string, format: uuid }
+                        device_id: { type: string, format: uuid }
+                        channel: { type: string }
+                        status: { type: string }
+                        failure_class: { type: string }
+                        failure_detail: { type: string }
+                        sent_at: { type: string, description: ClickHouse timestamp formatted as YYYY-MM-DD HH:mm:ss }
+                  recent_hour:
+                    type: object
+                    required: [total, failed, failure_rate]
+                    properties:
+                      total: { type: integer }
+                      failed: { type: integer }
+                      failure_rate: { type: number }
+        "400": { description: Invalid filters }
+        "401": { description: Sign-in required }
+        "403": { description: Missing analytics:read permission }
+        "404": { description: App not found in the current tenant }
+  /v1/apps/{appId}/test-push:
+    parameters:
+      - $ref: '#/components/parameters/AppId'
+    post:
+      operationId: testPush
+      security: [{ sessionCookie: [] }]
+      description: Requires journeys:activate. Saves a test and its outbox jobs atomically. Without device_id, legacy behavior targets all eligible devices. A selected device also requires a verified push credential.
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          description: Optional UUID. Reuse with identical input after uncertain responses; a different payload returns 409. Omission creates a new test every time.
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [external_id, title, body]
+              properties:
+                external_id: { type: string, minLength: 1, maxLength: 256 }
+                title: { type: string, minLength: 1, maxLength: 256 }
+                body: { type: string, minLength: 1, maxLength: 2048 }
+                device_id: { type: string, format: uuid }
+      responses:
+        '202':
+          description: Durably accepted, including idempotent replays. Does not confirm queue publication or delivery.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/TestPushRun'
+                  - type: object
+                    required: [state, queued]
+                    properties:
+                      state: { type: string, const: accepted }
+                      queued: { type: integer, description: Legacy count of durably accepted jobs, minimum: 1 }
+        '400': { description: Invalid request or no eligible device }
+        '401': { description: Session required }
+        '403': { description: Sending permission required }
+        '404': { description: App not owned by session tenant }
+        '409': { description: Idempotency key already used for different input }
+  /v1/apps/{appId}/test-push-targets:
+    parameters:
+      - $ref: '#/components/parameters/AppId'
+    get:
+      operationId: testPushTargets
+      security: [{ sessionCookie: [] }]
+      description: Requires journeys:activate. Latest 100 devices for an active customer. Never returns push tokens.
+      parameters:
+        - in: query
+          name: external_id
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 256 }
+      responses:
+        '200':
+          description: Devices and current readiness (rechecked on send)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [devices]
+                properties:
+                  devices:
+                    type: array
+                    items:
+                      type: object
+                      required: [device_id, platform, token_status, os_permission, last_active_at, has_token, channel_verified, eligible]
+                      properties:
+                        device_id: { type: string, format: uuid }
+                        platform: { type: string, enum: [ios, android] }
+                        token_status: { type: string }
+                        os_permission: { type: string }
+                        last_active_at: { type: [string, 'null'], format: date-time }
+                        has_token: { type: boolean }
+                        channel_verified: { type: boolean }
+                        eligible: { type: boolean }
+        '400': { description: Invalid customer ID }
+        '401': { description: Session required }
+        '403': { description: Sending permission required }
+        '404': { description: App not owned by session tenant }
+  /v1/apps/{appId}/test-push-runs:
+    parameters:
+      - $ref: '#/components/parameters/AppId'
+    get:
+      operationId: testPushRuns
+      security: [{ sessionCookie: [] }]
+      description: Requires analytics:read. Latest 20 durable tests for this tenant and app, newest first.
+      responses:
+        '200':
+          description: Saved test history and outbox publication counts, not provider or device receipts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [runs]
+                properties:
+                  runs:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/TestPushRun'
+                        - type: object
+                          required: [queued_count, pending_count, removed_count]
+                          properties:
+                            queued_count: { type: integer, minimum: 0 }
+                            pending_count: { type: integer, minimum: 0 }
+                            removed_count: { type: integer, minimum: 0, description: Jobs removed by data deletion; publication state is unavailable }
+        '401': { description: Session required }
+        '403': { description: Analytics permission required }
+        '404': { description: App not owned by session tenant }
+components:
+  parameters:
+    AppId:
+      name: appId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    JourneyId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  requestBodies:
+    JourneyUpsert:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [name, definition]
+            properties:
+              name: { type: string, minLength: 1, maxLength: 200 }
+              definition: { $ref: "#/components/schemas/JourneyDefinition" }
+  schemas:
+    TestPushRun:
+      type: object
+      required: [test_run_id, accepted_at, messages]
+      properties:
+        test_run_id: { type: string, format: uuid }
+        accepted_at: { type: string, format: date-time }
+        messages:
+          type: array
+          items:
+            type: object
+            required: [message_id, device_id, platform]
+            properties:
+              message_id: { type: string, format: uuid }
+              device_id: { type: string, format: uuid }
+              platform: { type: string, enum: [ios, android] }
+    JourneySummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        status: { type: string, enum: [draft, active, paused, archived] }
+        category: { type: string, enum: [marketing, transactional] }
+        active_version: { type: [integer, "null"] }
+        updated_at: { type: string, format: date-time }
+    JourneyCapabilities:
+      type: object
+      required: [graph_v2, supported_node_types]
+      properties:
+        graph_v2: { type: boolean }
+        supported_node_types: { type: array, items: { type: string, enum: [message, delay, branch, event_wait, ab_split] } }
+    JourneyDefinition:
+      oneOf:
+        - { $ref: "#/components/schemas/LegacyJourney" }
+        - { $ref: "#/components/schemas/GraphJourney" }
+    JourneyBase:
+      type: object
+      required: [entry, nodes, exit, settings]
+      properties:
+        entry:
+          type: object
+          required: [type]
+          properties:
+            type: { type: string, enum: [blast, trigger] }
+            segment_id: { type: string, format: uuid }
+            trigger_event: { type: string }
+        exit:
+          type: object
+          properties:
+            conversion_event: { type: string, description: Takes priority over event wait }
+        settings:
+          type: object
+          required: [category, reentry]
+          properties:
+            category: { type: string, enum: [marketing, transactional] }
+            reentry:
+              oneOf:
+                - { type: string, enum: [never, always] }
+                - type: object
+                  required: [after_days]
+                  properties:
+                    after_days: { type: integer, minimum: 1 }
+    LegacyJourney:
+      allOf:
+        - { $ref: "#/components/schemas/JourneyBase" }
+        - type: object
+          properties:
+            schema_version: { type: integer, const: 1 }
+            nodes:
+              type: array
+              items:
+                oneOf:
+                  - { $ref: "#/components/schemas/MessageNode" }
+                  - { $ref: "#/components/schemas/DelayNode" }
+    GraphJourney:
+      allOf:
+        - { $ref: "#/components/schemas/JourneyBase" }
+        - type: object
+          required: [schema_version, start_node_id, edges]
+          properties:
+            schema_version: { type: integer, const: 2 }
+            start_node_id: { type: [string, "null"] }
+            nodes:
+              type: array
+              maxItems: 65535
+              items:
+                allOf:
+                  - type: object
+                    required: [id]
+                    properties:
+                      id: { type: string, minLength: 1, maxLength: 128 }
+                  - oneOf:
+                      - { $ref: "#/components/schemas/MessageNode" }
+                      - { $ref: "#/components/schemas/DelayNode" }
+                      - { $ref: "#/components/schemas/BranchNode" }
+                      - { $ref: "#/components/schemas/EventWaitNode" }
+                      - { $ref: "#/components/schemas/ABSplitNode" }
+            edges:
+              type: array
+              items:
+                type: object
+                required: [id, source, source_port, target]
+                properties:
+                  id: { type: string }
+                  source: { type: string }
+                  source_port: { type: string, description: "next, true/false, matched/timeout, or A/B variant ID; exactly one edge per output" }
+                  target: { type: [string, "null"], description: "Node ID or null to end; merges are exclusive OR merges" }
+    MessageNode:
+      type: object
+      required: [type, push]
+      properties:
+        id: { type: string }
+        type: { type: string, const: message }
+        push:
+          type: object
+          required: [title, body]
+          properties:
+            title: { type: string, maxLength: 256 }
+            body: { type: string, maxLength: 2048 }
+            image_url: { type: string }
+            deep_link: { type: string }
+    DelayNode:
+      type: object
+      required: [type, duration_seconds]
+      properties:
+        id: { type: string }
+        type: { type: string, const: delay }
+        duration_seconds: { type: integer, minimum: 1, maximum: 9223372036 }
+    BranchNode:
+      type: object
+      required: [type, condition]
+      properties:
+        id: { type: string }
+        type: { type: string, const: branch }
+        condition:
+          type: object
+          description: Segment DSL v1; attribute comparisons and event performed/not_performed only. Unsupported fields/operators are rejected at activation.
+          required: [version, operator, groups]
+          properties:
+            version: { type: integer, const: 1 }
+            operator: { type: string, enum: [AND, OR] }
+            groups:
+              type: array
+              minItems: 1
+              maxItems: 20
+              items:
+                type: object
+                required: [operator, conditions]
+                properties:
+                  operator: { type: string, enum: [AND, OR] }
+                  conditions:
+                    type: array
+                    minItems: 1
+                    maxItems: 50
+                    items:
+                      type: object
+                      description: "attribute: key/op/value; event: event/op/window_days (1..180, default 30)"
+    EventWaitNode:
+      type: object
+      required: [type, event_name, timeout_seconds]
+      properties:
+        id: { type: string }
+        type: { type: string, const: event_wait }
+        event_name: { type: string, minLength: 1, maxLength: 200 }
+        timeout_seconds: { type: integer, minimum: 1, maximum: 9223372036, default: 86400 }
+      description: Only first server receipts after wait registration and strictly before deadline count. Offline actions first received in this interval qualify. matched/timeout is resolved once.
+    ABVariant:
+      type: object
+      required: [id, label, weight]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 128 }
+        label: { type: string, minLength: 1, maxLength: 100 }
+        weight: { type: integer, minimum: 1, maximum: 100 }
+    ABSplitNode:
+      type: object
+      required: [type, variants]
+      properties:
+        id: { type: string }
+        type: { type: string, const: ab_split }
+        variants:
+          type: array
+          minItems: 2
+          maxItems: 4
+          items: { $ref: "#/components/schemas/ABVariant" }
+      description: Weights total 100. Stable journey/node/customer assignment excludes version. Published IDs/order/weights cannot change; start a new experiment with a new node ID.
+    JourneyValidationIssue:
+      type: object
+      required: [level, message]
+      properties:
+        level: { type: string, enum: [error, warning] }
+        message: { type: string }
+        node_index: { type: integer }
+        node_id: { type: string }
+        edge_id: { type: string }
+        field: { type: string }
+    JourneyReport:
+      type: object
+      required: [name, status, state_distribution, sends, version, versions, definition, instrumentation, nodes]
+      properties:
+        name: { type: string }
+        status: { type: string }
+        version: { type: [integer, "null"] }
+        versions:
+          type: array
+          items:
+            type: object
+            properties:
+              version: { type: integer }
+              created_at: { type: string, format: date-time }
+        definition:
+          oneOf:
+            - { $ref: "#/components/schemas/JourneyDefinition" }
+            - { type: "null" }
+        instrumentation: { type: string, enum: [available, unsupported, unpublished] }
+        state_distribution: { type: object, additionalProperties: { type: integer } }
+        sends:
+          type: array
+          items:
+            type: object
+            properties:
+              status: { type: string }
+              node_index: { type: integer }
+              count: { type: integer }
+        nodes:
+          type: array
+          items:
+            type: object
+            properties:
+              node_id: { type: string }
+              node_index: { type: integer }
+              type: { type: string }
+              arrived: { type: integer }
+              waiting: { type: integer }
+              completed: { type: integer }
+              failed: { type: integer }
+              paths:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    output_port: { type: string }
+                    executions: { type: integer }
+                    unique_users: { type: integer }
+    Device:
+      type: object
+      required: [device_id, platform]
+      properties:
+        device_id: { type: string, format: uuid }
+        platform: { type: string, enum: [ios, android] }
+        app_version: { type: string }
+        os_version: { type: string }
+        model: { type: string }
+        locale: { type: string }
+  securitySchemes:
+    installationCredential:
+      type: apiKey
+      in: header
+      name: X-NudgeOn-Installation
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: nudgeon_session
+    apiKey:
+      type: http
+      scheme: bearer
+      description: SDK Key(pk_) 또는 Server Key(sk_)

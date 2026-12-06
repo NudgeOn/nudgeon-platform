@@ -1,0 +1,168 @@
+# Push provider simulation overlay. Use together with deploy/compose.yaml:
+#
+#   docker compose -p pushsim -f deploy/compose.yaml -f tests/ops/push-provider-sim/compose.yaml \
+#     --profile full --profile app up -d --build postgres clickhouse redis migrator api worker fake-provider
+#
+# What it changes (test-only; production images and code are untouched):
+#   - worker: provider hostnames resolve to the fake (extra_hosts -> fixed IP), and Go trusts the run-time
+#     test CA through SSL_CERT_FILE (system roots + test CA). Nothing else in the stack sees these names.
+#   - no host ports at all (the runner runs inside the network), explicit subnet (default pools exhausted),
+#     separate image tags so the developer's own nudgeon-* images are never overwritten.
+x-sim-ip: &sim_ip 10.213.88.250
+# Docker Desktop's embedded DNS (127.0.0.11) timed out intermittently on the shared, loaded VM
+# ("lookup redis: i/o timeout"), stalling the worker for minutes and polluting throughput numbers.
+# Service names are pinned to fixed IPs via /etc/hosts so the measurement is not a DNS measurement.
+x-service-hosts: &service_hosts
+  - "postgres:10.213.88.10"
+  - "clickhouse:10.213.88.11"
+  - "redis:10.213.88.12"
+  - "api:10.213.88.13"
+  - "fake-provider:10.213.88.250"
+
+# Isolation, layer 1 (fail closed): the project network is `internal: true` — no route out, so a
+# process that misses the redirect cannot reach Google/Apple at all (it fails to connect).
+# Layer 2 (the redirect itself): every service built from the worker image merges this block, so the
+# provider hostnames resolve to the fake and the run-time test CA is trusted. Do not hand-copy it.
+x-provider-redirect: &provider_redirect
+  extra_hosts:
+    - "postgres:10.213.88.10"
+    - "clickhouse:10.213.88.11"
+    - "redis:10.213.88.12"
+    - "api:10.213.88.13"
+    - "fcm.googleapis.com:10.213.88.250"
+    - "oauth2.googleapis.com:10.213.88.250"
+    - "api.push.apple.com:10.213.88.250"
+    - "api.sandbox.push.apple.com:10.213.88.250"
+  volumes:
+    - sim-certs:/certs:ro
+x-provider-env: &provider_env
+  SSL_CERT_FILE: /certs/bundle.pem
+
+services:
+  postgres:
+    ports: !reset []
+    networks: { default: { ipv4_address: 10.213.88.10 } }
+  clickhouse:
+    ports: !reset []
+    networks: { default: { ipv4_address: 10.213.88.11 } }
+    mem_limit: 2560m
+  redis:
+    ports: !reset []
+    networks: { default: { ipv4_address: 10.213.88.12 } }
+  migrator:
+    <<: *provider_redirect
+    image: nudgeon-pushsim-worker
+  api:
+    image: nudgeon-pushsim-api
+    ports: !reset []
+    networks: { default: { ipv4_address: 10.213.88.13 } }
+    extra_hosts: *service_hosts
+    mem_limit: 1024m
+  worker:
+    <<: *provider_redirect
+    image: nudgeon-pushsim-worker
+    # WORKER_ROLE=channel + the `scheduler` service below separates sending from the journey
+    # scheduler/relay, so the sender can be measured on a pre-filled stream.
+    command: ["--role=${WORKER_ROLE:-all}"]
+    ports: !reset []
+    mem_limit: 1536m
+    depends_on:
+      certgen:
+        condition: service_completed_successfully
+      fake-provider:
+        condition: service_started
+    environment:
+      <<: *provider_env
+      # send.push tuning (empty = worker default)
+      SEND_PUSH_CONCURRENCY: ${SEND_PUSH_CONCURRENCY:-}
+      SEND_PUSH_INPROCESS_RETRIES: ${SEND_PUSH_INPROCESS_RETRIES:-}
+      SEND_PUSH_FETCH: ${SEND_PUSH_FETCH:-}
+      SEND_PUSH_RATE_PER_SEC: ${SEND_PUSH_RATE_PER_SEC:-}
+      SEND_PUSH_DRAIN_SECONDS: ${SEND_PUSH_DRAIN_SECONDS:-}
+      JOURNEY_TICK_CONCURRENCY: ${JOURNEY_TICK_CONCURRENCY:-}
+
+  scheduler:
+    <<: *provider_redirect
+    image: nudgeon-pushsim-worker
+    profiles: [split]
+    command: ["--role=scheduler"]
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://nudgeon:nudgeon@postgres:5432/nudgeon
+      REDIS_URL: redis://redis:6379
+      CLICKHOUSE_URL: http://nudgeon:nudgeon@clickhouse:8123/nudgeon
+      NUDGEON_MASTER_KEY: ${NUDGEON_MASTER_KEY:?NUDGEON_MASTER_KEY 필수}
+      <<: *provider_env
+      JOURNEY_TICK_CONCURRENCY: ${JOURNEY_TICK_CONCURRENCY:-}
+    mem_limit: 1024m
+
+  console:
+    ports: !reset []
+
+  certgen:
+    build: ../tests/ops/push-provider-sim  # relative to deploy/ (the first -f file)
+    image: nudgeon-pushsim-tools
+    profiles: [app]
+    command: ["sh", "/sim/certgen.sh"]
+    volumes:
+      - sim-certs:/certs
+    restart: "no"
+
+  fake-provider:
+    image: nudgeon-pushsim-tools
+    # Scripts are bind-mounted (not baked) so the fake and runner always match the checkout.
+    profiles: [app]
+    command: ["node", "/sim/fake-provider.mjs"]
+    depends_on:
+      certgen:
+        condition: service_completed_successfully
+    volumes:
+      - sim-certs:/certs:ro
+      - ../tests/ops/push-provider-sim:/sim:ro
+    environment:
+      LATENCY_MS: ${SIM_LATENCY_MS:-0}
+      FAIL_PCT: ${SIM_FAIL_PCT:-0}
+      MAX_CONCURRENT_STREAMS: ${SIM_MAX_CONCURRENT_STREAMS:-1000}
+    mem_limit: 1536m
+    networks:
+      default:
+        ipv4_address: *sim_ip
+
+  # docker compose ... run --rm runner   (env: USERS, SCENARIO, LATENCY_MS, FAIL_PCT, UNREG_PCT, IOS_PCT)
+  runner:
+    image: nudgeon-pushsim-tools
+    profiles: [runner]
+    command: ["node", "/sim/run.mjs"]
+    extra_hosts: *service_hosts
+    environment:
+      API_URL: http://api:8080
+      CLICKHOUSE_HTTP: http://clickhouse:8123
+      PG_URL: postgres://nudgeon:nudgeon@postgres:5432/nudgeon
+      FAKE_CONTROL: http://fake-provider:9000
+      USERS: ${USERS:-2000}
+      SCENARIO: ${SCENARIO:-clean}
+      LATENCY_MS: ${LATENCY_MS:-0}
+      FAIL_PCT: ${FAIL_PCT:-0}
+      UNREG_PCT: ${UNREG_PCT:-0}
+      IOS_PCT: ${IOS_PCT:-40}
+      CONVERGE_TIMEOUT_S: ${CONVERGE_TIMEOUT_S:-1800}
+      LATENCY_PROFILE: ${LATENCY_PROFILE:-fixed}
+      FCM_QUOTA_PER_MIN: ${FCM_QUOTA_PER_MIN:-0}
+      FCM_QUOTA_RETRY_AFTER: ${FCM_QUOTA_RETRY_AFTER:-window}
+      WORKERS: ${WORKERS:-1}
+      EXPECT_KILL: ${EXPECT_KILL:-0}
+      HOLD_BEFORE_FIRE: ${HOLD_BEFORE_FIRE:-0}
+    volumes:
+      - ../tests/ops/push-provider-sim:/sim:ro
+
+networks:
+  default:
+    internal: true # no outbound route — see x-provider-redirect
+    ipam:
+      config:
+        - subnet: 10.213.88.0/24
+
+volumes:
+  sim-certs:

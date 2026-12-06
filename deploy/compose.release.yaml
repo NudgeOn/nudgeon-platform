@@ -1,0 +1,11 @@
+services:
+  api:
+    image: ghcr.io/nudgeon/nudgeon-platform/nudgeon-api:${NUDGEON_RELEASE_IMAGE_VERSION:?release version required}
+  worker:
+    image: ghcr.io/nudgeon/nudgeon-platform/nudgeon-worker:${NUDGEON_RELEASE_IMAGE_VERSION:?release version required}
+  migrator:
+    image: ghcr.io/nudgeon/nudgeon-platform/nudgeon-worker:${NUDGEON_RELEASE_IMAGE_VERSION:?release version required}
+  console:
+    image: ghcr.io/nudgeon/nudgeon-platform/nudgeon-console:${NUDGEON_RELEASE_IMAGE_VERSION:?release version required}
+  setup-status:
+    image: ghcr.io/nudgeon/nudgeon-platform/nudgeon-setup-status:${NUDGEON_RELEASE_IMAGE_VERSION:?release version required}
